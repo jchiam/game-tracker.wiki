@@ -2,7 +2,6 @@
 
 **The JonZone Tracker** is a web application for tracking game progress in **Honkai: Star Rail** and **Reverse: 1999**. It provides character roster management, equipment tracking, build optimization, and party planning — all backed by a Supabase PostgreSQL database and authenticated via Google Sign-In.
 
-- **Live App:** [https://game-tracker.jchiam.com](https://game-tracker.jchiam.com)
 - **Source:** [github.com/jchiam/game-tracker](https://github.com/jchiam/game-tracker)
 
 ## Supported Games
@@ -10,7 +9,7 @@
 | Game | Developer | Tracker Route |
 |------|-----------|---------------|
 | [Honkai: Star Rail](https://hsr.hoyoverse.com/) | HoYoverse | `/honkai-star-rail` |
-| [Reverse: 1999](https://reverse1999.com/) | Bluepoch | `/reverse-1999` |
+| [Reverse: 1999](https://re1999.bluepoch.com/en/home) | Bluepoch | `/reverse-1999` |
 
 ## Tech Stack
 

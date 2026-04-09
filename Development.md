@@ -102,7 +102,7 @@ Playwright is configured in `playwright.config.ts`:
 
 All CI/CD pipelines are defined in `.github/workflows/`.
 
-### Frontend CI (`ci.yml`)
+### CI (`ci.yml`)
 
 Triggered on every **push** and **pull request**.
 
@@ -110,13 +110,13 @@ Triggered on every **push** and **pull request**.
 
 | Job | Steps |
 |-----|-------|
-| **build_and_test** | 1. Checkout code<br>2. Setup Node.js<br>3. Install dependencies (`npm ci`)<br>4. Format check (`prettier --check`)<br>5. Lint (`eslint`)<br>6. Type check (`tsc`)<br>7. Unit tests (Vitest)<br>8. Build (Vite)<br>9. Security audit (`npm audit`)<br>10. Upload build artifact |
-| **e2e-tests** | 1. Checkout code<br>2. Setup Node.js<br>3. Install dependencies<br>4. Install Playwright browsers<br>5. Run Playwright tests (headless Chrome)<br>6. Upload test results on failure |
+| **build_and_test** | 1. Checkout code<br>2. Setup Node.js<br>3. Install dependencies (`npm ci`)<br>4. Format check (`npm run format:check`)<br>5. Lint (`npm run lint`)<br>6. Unit tests (Vitest)<br>7. Build (Vite)<br>8. Security audit (`npm audit`) |
+| **e2e-tests** | 1. Checkout code<br>2. Setup Node.js<br>3. Install dependencies<br>4. Install Playwright browsers<br>5. Run Playwright tests (headless Chrome)<br>6. Upload Playwright report (always) |
 | **deploy** | Deploys to Vercel via `vercel` CLI (only on push to main, after e2e tests pass) |
 
-### Code Coverage (`coverage.yml`)
+### Code Coverage (`codecov.yml`)
 
-Triggered on push to **main**. Runs Vitest with coverage and uploads results to [Codecov](https://codecov.io/gh/jchiam/game-tracker).
+Triggered on **push and pull requests** to **main**. Runs Vitest with coverage and uploads results to [Codecov](https://codecov.io/gh/jchiam/game-tracker).
 
 ### Data Update Workflows
 

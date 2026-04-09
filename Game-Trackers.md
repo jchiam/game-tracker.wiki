@@ -1,0 +1,134 @@
+# Game Trackers
+
+This page details the features of each game tracker available in The JonZone Tracker.
+
+---
+
+## Honkai: Star Rail
+
+**Route:** `/honkai-star-rail`
+
+### Character Roster
+
+- **80+ playable characters** from the game, including 5-star and 4-star rarities.
+- Each character has **name**, **element** (Physical / Fire / Ice / Lightning / Wind / Quantum / Imaginary), and **Path** (Destruction / Hunt / Erudition / Harmony / Nihility / Preservation / Abundance / Remembrance / Elation).
+- Characters are automatically synced from the [StarRailRes](https://github.com/Mar-7th/StarRailRes) community repository via a weekly GitHub Action.
+
+### Tracking Features
+
+#### Level & Traces
+| Field | Description |
+|-------|-------------|
+| **Level** | Track character level (1–80). |
+| **Traces Attained** | Boolean flag indicating whether all traces (bonus abilities) are unlocked. |
+
+#### Relic Management
+
+Full relic equipment tracking across **6 slots**:
+
+| Slot | Description |
+|------|-------------|
+| Head | Fixed main stat (HP). |
+| Hands | Fixed main stat (ATK). |
+| Body | Variable main stat (CRIT Rate, CRIT DMG, HEAL %, Effect HIT %, etc.). |
+| Feet | Variable main stat (SPD %, ATK %, DEF %, etc.). |
+| Sphere | Variable main stat (elemental DMG boost, physical DMG boost, etc.). |
+| Rope | Variable main stat (Energy REG, Break Effect, ATK %, etc.). |
+
+Each relic records:
+- **Relic set** it belongs to.
+- **Main stat** type.
+- Up to **4 sub-stats**, each with a stat type and value.
+
+#### Build Preferences
+
+Define your ideal build for each character:
+
+- **Preferred main stats** per slot (Body / Feet / Sphere / Rope), with ordered priority.
+- **Preferred sub-stats** with ordered priority list.
+- **Operators** between preferences: `>` (strictly greater priority), `>=` (equal or next), `OR` (equally preferred).
+- **Comments** — free-text notes per character.
+
+#### Relic Scoring
+
+The tracker automatically scores each character's equipped relics **0–100%** based on how well they match your build preferences:
+
+- **Main stat contribution:** 40% of total score.
+- **Sub-stat contribution:** 60% of total score.
+- Scores are weighted by the priority order and operators defined in build preferences.
+- Characters can be **sorted by relic score** to quickly identify who needs improvement.
+
+#### Favorites
+
+- Pin characters as **favorites** to keep them at the top of the roster list.
+
+#### Search & Sort
+
+- **Fuzzy search** by character name, element, or path using [Fuse.js](https://fusejs.io/).
+- **Sort** roster alphabetically or by relic score.
+
+#### Party Management
+
+- **Create, edit, and delete** named parties.
+- Each party holds up to **4 characters** with assigned slot positions.
+- Parties support custom **names** and **notes**.
+- Parties are stored per user profile in the database.
+
+---
+
+## Reverse: 1999
+
+**Route:** `/reverse-1999`
+
+### Arcanist Roster
+
+- **80+ arcanists** from the game, including 6-star and 5-star rarities.
+- Each arcanist has **name**, **Afflatus** (Star / Intellect / Spirit / Plant / Beast / Mineral), and **damage type** (Mental / Real).
+- Arcanist data is synced weekly from multiple community sources via a GitHub Action:
+  - [kornblume](https://github.com/windbow27/kornblume) — arcanist list, rarity, afflatus, image IDs.
+  - [Reverse: 1999 Fandom Wiki](https://reverse-1999.fandom.com/) — damage types via MediaWiki batch API.
+  - [CN ArcanistMap](https://github.com/myssal/Reverse-1999-CN-Asset) — headicon IDs for mugshots.
+
+### Tracking Features
+
+#### Level & Insight
+| Field | Description |
+|-------|-------------|
+| **Level** | Track arcanist level (1–60). |
+| **Insight Level** | Track insight progression (0–3). |
+
+#### Favorites
+
+- Pin arcanists as **favorites** to keep them at the top of the roster list.
+
+#### Search & Sort
+
+- **Fuzzy search** by arcanist name, afflatus, or damage type.
+- **Sort** roster alphabetically or by level.
+
+---
+
+## Shared Features
+
+### Authentication Gate
+
+- Unauthenticated users see a **selection page** with game cards.
+- Clicking a game card without being logged in triggers **Google Sign-In** with a redirect back to the selected game tracker.
+- A **"Requires Login"** badge is shown on game cards for unauthenticated users.
+
+### Game Switcher
+
+- A dropdown menu in the navbar allows **quick switching** between game trackers.
+- Includes a **"Back to Selection"** link to return to the game selection page.
+- The switcher is **only visible** on tracker pages (hidden on the selection page).
+
+### Debounced Saves
+
+- All changes are **batched and debounced** (1-second window) before being written to the database.
+- A **"Saving..." toast** indicator is shown while saves are in flight.
+- A **`beforeunload` guard** warns users if they attempt to leave the page with pending saves.
+
+### Responsive Design
+
+- The UI uses a **dark theme** with custom CSS.
+- Layout adapts for different screen sizes using CSS Grid and Flexbox.

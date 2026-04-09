@@ -1,1 +1,67 @@
-Welcome to the game-tracker wiki!
+# Home
+
+**The JonZone Tracker** is a web application for tracking game progress in **Honkai: Star Rail** and **Reverse: 1999**. It provides character roster management, equipment tracking, build optimization, and party planning — all backed by a Supabase PostgreSQL database and authenticated via Google Sign-In.
+
+- **Live App:** [https://game-tracker.jchiam.com](https://game-tracker.jchiam.com)
+- **Source:** [github.com/jchiam/game-tracker](https://github.com/jchiam/game-tracker)
+
+## Supported Games
+
+| Game | Developer | Tracker Route |
+|------|-----------|---------------|
+| [Honkai: Star Rail](https://hsr.hoyoverse.com/) | HoYoverse | `/honkai-star-rail` |
+| [Reverse: 1999](https://reverse1999.com/) | Bluepoch | `/reverse-1999` |
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|------------|
+| Frontend | React 19 + TypeScript |
+| Routing | React Router v7 |
+| Styling | Custom CSS (dark theme) |
+| Database | Supabase (PostgreSQL) |
+| Authentication | Supabase Auth (Google OAuth) |
+| Deployment | Vercel |
+| Image Hosting | Local assets + ImageKit (R1999) |
+| Testing | Vitest (unit), Playwright (e2e) |
+| CI/CD | GitHub Actions |
+
+## Architecture Overview
+
+```
+src/
+├── components/        # Shared UI components (Navbar, GameSwitcher, etc.)
+├── hooks/             # React hooks (auth, debounced saves, per-game hooks)
+├── pages/
+│   ├── SelectionPage.tsx
+│   ├── honkai-star-rail/   # HSR tracker (components, hooks integration)
+│   └── reverse-1999/       # R1999 tracker (components, hooks integration)
+├── services/          # Supabase CRUD operations per game
+├── data/              # Static TypeScript data (characters, relics, etc.)
+├── lib/               # Supabase client, ImageKit utilities
+├── utils/             # Pure utility functions (relic scoring, etc.)
+└── types.ts           # Shared TypeScript interfaces
+```
+
+Each game tracker follows the same architectural pattern:
+
+1. **Static data** in `src/data/<game>/` — character rosters, relic sets, etc.
+2. **Service layer** in `src/services/<game>/` — CRUD operations against Supabase.
+3. **Custom hook** in `src/hooks/<game>/` — Manages React state, DB sync, exposes operations.
+4. **Page component** in `src/pages/<game>/` — Renders UI, passes data to card components.
+5. **Card components** in `src/pages/<game>/components/` — Character cards, modals, etc.
+
+## Key Features
+
+- **Lazy-loaded pages** — Game pages are code-split and loaded on demand.
+- **Debounced saves** — Changes are batched and saved after 1 second of inactivity, reducing database writes.
+- **Row Level Security** — Supabase RLS ensures users can only access their own data.
+- **Automated data updates** — Weekly GitHub Actions pull latest character rosters from community data sources.
+- **Build scoring** — HSR tracker scores relic builds against user-defined preferences (0–100%).
+- **Party management** — Create and name parties of up to 4 characters.
+
+## Wiki Pages
+
+- [[Game Trackers]] — Detailed feature breakdown for each game.
+- [[Data Architecture]] — Data models, population, authentication, and security.
+- [[Development]] — Local setup, testing, CI/CD, and contributing.

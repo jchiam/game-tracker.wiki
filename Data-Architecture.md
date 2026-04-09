@@ -14,7 +14,7 @@ All shared types are defined in `src/types.ts`.
 
 ```typescript
 interface UserProfile {
-  id: string;  // Supabase auth UID
+  id: string; // Supabase auth UID
 }
 ```
 
@@ -24,9 +24,9 @@ interface UserProfile {
 
 ```typescript
 interface HsrTrackedCharacter extends Character {
-  dbId?: string;                     // Supabase row ID
+  dbId?: string; // Supabase row ID
   isFavorited: boolean;
-  level: number;                     // 1–80
+  level: number; // 1–80
   tracesAttained: boolean;
   relics: {
     head: EquippedRelic | null;
@@ -68,7 +68,7 @@ interface HsrParty {
   name: string;
   notes: string;
   createdAt: string;
-  members: HsrPartyMember[];  // characterId + slotIndex (0–3)
+  members: HsrPartyMember[]; // characterId + slotIndex (0–3)
 }
 ```
 
@@ -78,9 +78,9 @@ interface HsrParty {
 
 ```typescript
 interface R1999TrackedArcanist extends Arcanist {
-  dbId?: string;               // Supabase row ID
+  dbId?: string; // Supabase row ID
   isFavorited: boolean;
-  level: number;               // 1–60
+  level: number; // 1–60
   insightLevel: 0 | 1 | 2 | 3;
 }
 ```
@@ -91,26 +91,26 @@ All tables are defined via SQL migrations in `supabase/migrations/`.
 
 #### Core Tables
 
-| Table | Columns | Constraints |
-|-------|---------|-------------|
+| Table           | Columns                                         | Constraints                |
+| --------------- | ----------------------------------------------- | -------------------------- |
 | `user_profiles` | `id TEXT PRIMARY KEY`, `updated_at TIMESTAMPTZ` | Keyed to Supabase auth UID |
 
 #### HSR Tables
 
-| Table | Columns | Constraints |
-|-------|---------|-------------|
-| `hsr_tracked_characters` | `id UUID PK`, `profile_id TEXT`, `character_id TEXT`, `level INT`, `traces_attained BOOL`, `is_favorited BOOL`, `build_comments TEXT` | UNIQUE(`profile_id`, `character_id`) |
-| `hsr_equipped_relics` | `id UUID PK`, `tracked_character_id UUID FK`, `slot TEXT`, `set_id TEXT`, `main_stat TEXT` | UNIQUE(`tracked_character_id`, `slot`) |
-| `hsr_relic_substats` | `id UUID PK`, `relic_id UUID FK`, `stat_type TEXT`, `stat_value TEXT` | — |
-| `hsr_build_preference_main_stats` | `id UUID PK`, `tracked_character_id UUID FK`, `slot TEXT`, `stat TEXT`, `operator_to_next TEXT`, `order_index INT` | — |
-| `hsr_build_preference_sub_stats` | `id UUID PK`, `tracked_character_id UUID FK`, `stat TEXT`, `operator_to_next TEXT`, `order_index INT` | — |
-| `hsr_parties` | `id UUID PK`, `profile_id TEXT`, `name TEXT`, `notes TEXT`, `created_at TIMESTAMPTZ` | — |
-| `hsr_party_members` | `id UUID PK`, `party_id UUID FK`, `character_id TEXT`, `slot_index INT` (0–3) | UNIQUE(`party_id`, `slot_index`) |
+| Table                             | Columns                                                                                                                               | Constraints                            |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `hsr_tracked_characters`          | `id UUID PK`, `profile_id TEXT`, `character_id TEXT`, `level INT`, `traces_attained BOOL`, `is_favorited BOOL`, `build_comments TEXT` | UNIQUE(`profile_id`, `character_id`)   |
+| `hsr_equipped_relics`             | `id UUID PK`, `tracked_character_id UUID FK`, `slot TEXT`, `set_id TEXT`, `main_stat TEXT`                                            | UNIQUE(`tracked_character_id`, `slot`) |
+| `hsr_relic_substats`              | `id UUID PK`, `relic_id UUID FK`, `stat_type TEXT`, `stat_value TEXT`                                                                 | —                                      |
+| `hsr_build_preference_main_stats` | `id UUID PK`, `tracked_character_id UUID FK`, `slot TEXT`, `stat TEXT`, `operator_to_next TEXT`, `order_index INT`                    | —                                      |
+| `hsr_build_preference_sub_stats`  | `id UUID PK`, `tracked_character_id UUID FK`, `stat TEXT`, `operator_to_next TEXT`, `order_index INT`                                 | —                                      |
+| `hsr_parties`                     | `id UUID PK`, `profile_id TEXT`, `name TEXT`, `notes TEXT`, `created_at TIMESTAMPTZ`                                                  | —                                      |
+| `hsr_party_members`               | `id UUID PK`, `party_id UUID FK`, `character_id TEXT`, `slot_index INT` (0–3)                                                         | UNIQUE(`party_id`, `slot_index`)       |
 
 #### R1999 Tables
 
-| Table | Columns | Constraints |
-|-------|---------|-------------|
+| Table                     | Columns                                                                                                    | Constraints                         |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------- |
 | `r1999_tracked_arcanists` | `id UUID PK`, `profile_id TEXT`, `arcanist_id TEXT`, `level INT`, `insight_level INT`, `is_favorited BOOL` | UNIQUE(`profile_id`, `arcanist_id`) |
 
 ---
@@ -127,22 +127,22 @@ Weekly GitHub Actions pull updated character data from community sources and reg
 
 #### HSR Data Update (`update-hsr-data.yml`)
 
-| Aspect | Detail |
-|--------|--------|
-| **Schedule** | Weekly (Sunday 00:00 UTC), also manually triggerable via `workflow_dispatch` |
-| **Script** | `scripts/update-hsr-data.mjs` |
-| **Source** | [StarRailRes](https://github.com/Mar-7th/StarRailRes) — `characters.json`, `relic_sets.json`, `paths.json` |
-| **Process** | 1. Fetch JSON data from raw GitHub.<br>2. Download character portrait images (WebP) and relic set icons (PNG) to `public/assets/honkai-star-rail/`.<br>3. Regenerate `src/data/honkai-star-rail/characters.ts` and `src/data/honkai-star-rail/relic_sets.ts`.<br>4. Preserve existing character IDs for backward compatibility with existing Supabase records.<br>5. Create a PR if changes are detected. |
+| Aspect       | Detail                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Schedule** | Weekly (Sunday 00:00 UTC), also manually triggerable via `workflow_dispatch`                                                                                                                                                                                                                                                                                                                              |
+| **Script**   | `scripts/update-hsr-data.mjs`                                                                                                                                                                                                                                                                                                                                                                             |
+| **Source**   | [StarRailRes](https://github.com/Mar-7th/StarRailRes) — `characters.json`, `relic_sets.json`, `paths.json`                                                                                                                                                                                                                                                                                                |
+| **Process**  | 1. Fetch JSON data from raw GitHub.<br>2. Download character portrait images (WebP) and relic set icons (PNG) to `public/assets/honkai-star-rail/`.<br>3. Regenerate `src/data/honkai-star-rail/characters.ts` and `src/data/honkai-star-rail/relic_sets.ts`.<br>4. Preserve existing character IDs for backward compatibility with existing Supabase records.<br>5. Create a PR if changes are detected. |
 
 #### R1999 Data Update (`update-r1999-data.yml`)
 
-| Aspect | Detail |
-|--------|--------|
-| **Schedule** | Weekly (Sunday 00:00 UTC), also manually triggerable via `workflow_dispatch` |
-| **Script** | `scripts/update-r1999-data.mjs` |
-| **Sources** | 1. [kornblume](https://github.com/windbow27/kornblume) — arcanist list, rarity, afflatus, image IDs.<br>2. [Reverse: 1999 Fandom Wiki](https://reverse-1999.fandom.com/) — damage types via MediaWiki batch API (up to 50 titles per request).<br>3. [CN ArcanistMap](https://github.com/myssal/Reverse-1999-CN-Asset) — headicon IDs for mugshots. |
-| **Image Hosting** | [ImageKit](https://imagekit.io/) — mugshots and full-art portraits are uploaded via ImageKit API. Supports reupload modes (`--reupload-all`, `--reupload-mugshots`, `--reupload-full-art`). |
-| **Process** | 1. Fetch arcanist data from kornblume.<br>2. Enrich with damage types from Fandom Wiki.<br>3. Download/upload mugshots via ImageKit.<br>4. Regenerate `src/data/reverse1999/arcanists.ts`.<br>5. Create a PR if changes are detected. |
+| Aspect            | Detail                                                                                                                                                                                                                                                                                                                                              |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Schedule**      | Weekly (Sunday 00:00 UTC), also manually triggerable via `workflow_dispatch`                                                                                                                                                                                                                                                                        |
+| **Script**        | `scripts/update-r1999-data.mjs`                                                                                                                                                                                                                                                                                                                     |
+| **Sources**       | 1. [kornblume](https://github.com/windbow27/kornblume) — arcanist list, rarity, afflatus, image IDs.<br>2. [Reverse: 1999 Fandom Wiki](https://reverse-1999.fandom.com/) — damage types via MediaWiki batch API (up to 50 titles per request).<br>3. [CN ArcanistMap](https://github.com/myssal/Reverse-1999-CN-Asset) — headicon IDs for mugshots. |
+| **Image Hosting** | [ImageKit](https://imagekit.io/) — mugshots and full-art portraits are uploaded via ImageKit API. Supports reupload modes (`--reupload-all`, `--reupload-mugshots`, `--reupload-full-art`).                                                                                                                                                         |
+| **Process**       | 1. Fetch arcanist data from kornblume.<br>2. Enrich with damage types from Fandom Wiki.<br>3. Download/upload mugshots via ImageKit.<br>4. Regenerate `src/data/reverse1999/arcanists.ts`.<br>5. Create a PR if changes are detected.                                                                                                               |
 
 ### User Data (Supabase)
 
@@ -175,14 +175,14 @@ Debounced saves batch writes after 1s of inactivity
 
 ### Authentication Flow
 
-| Step | Detail |
-|------|--------|
-| **Provider** | Supabase Auth with Google OAuth |
-| **Sign-in** | `supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } })` |
-| **Sign-out** | `supabase.auth.signOut()` |
-| **Session management** | `useAuth()` hook monitors `supabase.auth.getSession()` and `onAuthStateChange` |
-| **Auth gate** | Unauthenticated users see the `AuthGate` component prompting them to sign in |
-| **Redirect flow** | Clicking a game card on the selection page without being logged in triggers Google sign-in, then redirects to the selected game tracker |
+| Step                   | Detail                                                                                                                                  |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **Provider**           | Supabase Auth with Google OAuth                                                                                                         |
+| **Sign-in**            | `supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } })`                                                        |
+| **Sign-out**           | `supabase.auth.signOut()`                                                                                                               |
+| **Session management** | `useAuth()` hook monitors `supabase.auth.getSession()` and `onAuthStateChange`                                                          |
+| **Auth gate**          | Unauthenticated users see the `AuthGate` component prompting them to sign in                                                            |
+| **Redirect flow**      | Clicking a game card on the selection page without being logged in triggers Google sign-in, then redirects to the selected game tracker |
 
 ### Row Level Security (RLS)
 
@@ -195,20 +195,20 @@ All database tables have **Row Level Security** policies enforced by Supabase:
 
 Content Security Policy and other security headers are configured in `vercel.json`:
 
-| Header | Value |
-|--------|-------|
-| `Content-Security-Policy` | `connect-src` restricted to the specific Supabase instance and ImageKit endpoint |
-| `X-Content-Type-Options` | `nosniff` |
-| `X-Frame-Options` | `DENY` |
-| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload` |
-| `Referrer-Policy` | `strict-origin-when-cross-origin` |
-| `frame-src` | Restricted to Google accounts for OAuth |
+| Header                      | Value                                                                            |
+| --------------------------- | -------------------------------------------------------------------------------- |
+| `Content-Security-Policy`   | `connect-src` restricted to the specific Supabase instance and ImageKit endpoint |
+| `X-Content-Type-Options`    | `nosniff`                                                                        |
+| `X-Frame-Options`           | `DENY`                                                                           |
+| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload`                                   |
+| `Referrer-Policy`           | `strict-origin-when-cross-origin`                                                |
+| `frame-src`                 | Restricted to Google accounts for OAuth                                          |
 
 ---
 
 ## Image Hosting
 
-| Game | Strategy |
-|------|----------|
-| **Honkai: Star Rail** | Images served locally from `public/assets/honkai-star-rail/` (downloaded by the data update workflow). |
-| **Reverse: 1999** | Mugshots served via **ImageKit** (`src/lib/imagekit.ts`) with on-the-fly transformations (face-centered crops, resizing). Falls back to local paths when ImageKit is not configured. Full-art portraits also hosted on ImageKit. |
+| Game                  | Strategy                                                                                                                                                                                                                         |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Honkai: Star Rail** | Images served locally from `public/assets/honkai-star-rail/` (downloaded by the data update workflow).                                                                                                                           |
+| **Reverse: 1999**     | Mugshots served via **ImageKit** (`src/lib/imagekit.ts`) with on-the-fly transformations (face-centered crops, resizing). Falls back to local paths when ImageKit is not configured. Full-art portraits also hosted on ImageKit. |

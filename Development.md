@@ -8,10 +8,10 @@ This page covers local development setup, testing, CI/CD pipelines, and contribu
 
 ### Prerequisites
 
-| Tool | Version |
-|------|---------|
-| Node.js | See `.nvmrc` |
-| npm | Latest compatible |
+| Tool    | Version           |
+| ------- | ----------------- |
+| Node.js | See `.nvmrc`      |
+| npm     | Latest compatible |
 
 ### Installation
 
@@ -27,12 +27,12 @@ Copy `.env.template` to `.env.local` and fill in the required values:
 cp .env.template .env.local
 ```
 
-| Variable | Description |
-|----------|-------------|
-| `VITE_SUPABASE_URL` | Your Supabase project URL |
-| `VITE_SUPABASE_ANON_KEY` | Supabase anon (public) key |
+| Variable                     | Description                                       |
+| ---------------------------- | ------------------------------------------------- |
+| `VITE_SUPABASE_URL`          | Your Supabase project URL                         |
+| `VITE_SUPABASE_ANON_KEY`     | Supabase anon (public) key                        |
 | `VITE_IMAGEKIT_URL_ENDPOINT` | (Optional) ImageKit URL endpoint for R1999 images |
-| `VITE_IMAGEKIT_PUBLIC_KEY` | (Optional) ImageKit public key |
+| `VITE_IMAGEKIT_PUBLIC_KEY`   | (Optional) ImageKit public key                    |
 
 ### Running the Dev Server
 
@@ -83,13 +83,14 @@ npx playwright test tests/game-switcher.spec.ts
 
 E2E test specs are in the `tests/` directory:
 
-| File | Coverage |
-|------|----------|
-| `selection-page.spec.ts` | Selection page UI, game cards, badges, images |
-| `game-switcher.spec.ts` | Switcher visibility, game switching, dropdown behavior |
-| `navigation.spec.ts` | Brand title navigation between pages |
+| File                     | Coverage                                               |
+| ------------------------ | ------------------------------------------------------ |
+| `selection-page.spec.ts` | Selection page UI, game cards, badges, images          |
+| `game-switcher.spec.ts`  | Switcher visibility, game switching, dropdown behavior |
+| `navigation.spec.ts`     | Brand title navigation between pages                   |
 
 Playwright is configured in `playwright.config.ts`:
+
 - Base URL: `http://127.0.0.1:5173`
 - Browser: Desktop Chrome
 - Retries: 2 on CI, 0 locally
@@ -108,11 +109,11 @@ Triggered on every **push** and **pull request**.
 
 **Jobs:**
 
-| Job | Steps |
-|-----|-------|
+| Job                | Steps                                                                                                                                                                                                                              |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **build_and_test** | 1. Checkout code<br>2. Setup Node.js<br>3. Install dependencies (`npm ci`)<br>4. Format check (`npm run format:check`)<br>5. Lint (`npm run lint`)<br>6. Unit tests (Vitest)<br>7. Build (Vite)<br>8. Security audit (`npm audit`) |
-| **e2e-tests** | 1. Checkout code<br>2. Setup Node.js<br>3. Install dependencies<br>4. Install Playwright browsers<br>5. Run Playwright tests (headless Chrome)<br>6. Upload Playwright report (always) |
-| **deploy** | Deploys to Vercel via `vercel` CLI (only on push to main, after e2e tests pass) |
+| **e2e-tests**      | 1. Checkout code<br>2. Setup Node.js<br>3. Install dependencies<br>4. Install Playwright browsers<br>5. Run Playwright tests (headless Chrome)<br>6. Upload Playwright report (always)                                             |
+| **deploy**         | Deploys to Vercel via `vercel` CLI (only on push to main, after e2e tests pass)                                                                                                                                                    |
 
 ### Code Coverage (`codecov.yml`)
 
@@ -120,12 +121,13 @@ Triggered on **push and pull requests** to **main**. Runs Vitest with coverage a
 
 ### Data Update Workflows
 
-| Workflow | Schedule | Purpose |
-|----------|----------|---------|
-| `update-hsr-data.yml` | Weekly (Sunday 00:00 UTC) | Pulls latest HSR character data from StarRailRes, downloads images, regenerates static data files |
+| Workflow                | Schedule                  | Purpose                                                                                                           |
+| ----------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `update-hsr-data.yml`   | Weekly (Sunday 00:00 UTC) | Pulls latest HSR character data from StarRailRes, downloads images, regenerates static data files                 |
 | `update-r1999-data.yml` | Weekly (Sunday 00:00 UTC) | Pulls latest R1999 arcanist data from multiple sources, uploads images to ImageKit, regenerates static data files |
 
 Both data update workflows:
+
 - Can be manually triggered via `workflow_dispatch`.
 - Create a pull request if changes are detected.
 - Run with `contents: write` permissions to commit changes.
@@ -133,6 +135,7 @@ Both data update workflows:
 ### Dependabot
 
 Configured for automated dependency updates (`dependabot.yml`):
+
 - Checks for updates to npm dependencies on a weekly schedule.
 
 ### CodeQL

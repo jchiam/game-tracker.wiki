@@ -17,25 +17,27 @@ This page details the features of each game tracker available in The JonZone Tra
 ### Tracking Features
 
 #### Level & Traces
-| Field | Description |
-|-------|-------------|
-| **Level** | Track character level (1–80). |
+
+| Field               | Description                                                                |
+| ------------------- | -------------------------------------------------------------------------- |
+| **Level**           | Track character level (1–80).                                              |
 | **Traces Attained** | Boolean flag indicating whether all traces (bonus abilities) are unlocked. |
 
 #### Relic Management
 
 Full relic equipment tracking across **6 slots**:
 
-| Slot | Description |
-|------|-------------|
-| Head | Fixed main stat (HP). |
-| Hands | Fixed main stat (ATK). |
-| Body | Variable main stat (CRIT Rate, CRIT DMG, HEAL %, Effect HIT %, etc.). |
-| Feet | Variable main stat (SPD %, ATK %, DEF %, etc.). |
-| Sphere | Variable main stat (elemental DMG boost, physical DMG boost, etc.). |
-| Rope | Variable main stat (Energy REG, Break Effect, ATK %, etc.). |
+| Slot   | Description                                                           |
+| ------ | --------------------------------------------------------------------- |
+| Head   | Fixed main stat (HP).                                                 |
+| Hands  | Fixed main stat (ATK).                                                |
+| Body   | Variable main stat (CRIT Rate, CRIT DMG, HEAL %, Effect HIT %, etc.). |
+| Feet   | Variable main stat (SPD %, ATK %, DEF %, etc.).                       |
+| Sphere | Variable main stat (elemental DMG boost, physical DMG boost, etc.).   |
+| Rope   | Variable main stat (Energy REG, Break Effect, ATK %, etc.).           |
 
 Each relic records:
+
 - **Relic set** it belongs to.
 - **Main stat** type.
 - Up to **4 sub-stats**, each with a stat type and value.
@@ -92,9 +94,10 @@ The tracker automatically scores each character's equipped relics **0–100%** b
 ### Tracking Features
 
 #### Level & Insight
-| Field | Description |
-|-------|-------------|
-| **Level** | Track arcanist level (1–60). |
+
+| Field             | Description                      |
+| ----------------- | -------------------------------- |
+| **Level**         | Track arcanist level (1–60).     |
 | **Insight Level** | Track insight progression (0–3). |
 
 #### Favorites

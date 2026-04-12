@@ -124,7 +124,7 @@ Triggered on **push and pull requests** to **main**. Runs Vitest with coverage a
 | Workflow                | Schedule                  | Purpose                                                                                                           |
 | ----------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `update-hsr-data.yml`   | Weekly (Sunday 00:00 UTC) | Pulls latest HSR character data from StarRailRes, downloads images, regenerates static data files                 |
-| `update-r1999-data.yml` | Weekly (Sunday 00:00 UTC) | Pulls latest R1999 arcanist data from multiple sources, uploads images to ImageKit, regenerates static data files |
+| `update-r1999-data.yml` | Weekly (Sunday 00:00 UTC) | Pulls latest R1999 arcanist and psychube data from multiple sources (kornblume, Fandom Wiki, CN ArcanistMap), uploads images to ImageKit, regenerates static data files |
 
 Both data update workflows:
 

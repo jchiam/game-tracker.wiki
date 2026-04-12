@@ -86,19 +86,34 @@ The tracker automatically scores each character's equipped relics **0–100%** b
 
 - **80+ arcanists** from the game, including 6-star and 5-star rarities.
 - Each arcanist has **name**, **Afflatus** (Star / Intellect / Spirit / Plant / Beast / Mineral), and **damage type** (Mental / Real).
-- Arcanist data is synced weekly from multiple community sources via a GitHub Action:
+- Arcanist and psychube data is synced weekly from multiple community sources via a GitHub Action:
   - [kornblume](https://github.com/windbow27/kornblume) — arcanist list, rarity, afflatus, image IDs.
-  - [Reverse: 1999 Fandom Wiki](https://reverse-1999.fandom.com/) — damage types via MediaWiki batch API.
-  - [CN ArcanistMap](https://github.com/myssal/Reverse-1999-CN-Asset) — headicon IDs for mugshots.
+  - [Reverse: 1999 Fandom Wiki](https://reverse-1999.fandom.com/) — arcanist damage types, and full psychube catalogue (list, rarities, images) via MediaWiki batch API.
+  - [CN ArcanistMap](https://github.com/myssal/Reverse-1999-CN-Asset) — headicon IDs for arcanist mugshots.
 
 ### Tracking Features
 
-#### Level & Insight
+#### Level
 
-| Field             | Description                      |
-| ----------------- | -------------------------------- |
-| **Level**         | Track arcanist level (1–60).     |
-| **Insight Level** | Track insight progression (0–3). |
+| Field     | Description                  |
+| --------- | ---------------------------- |
+| **Level** | Track arcanist level (1–60). |
+
+#### Progression
+
+| Field               | Description                                                         |
+| ------------------- | ------------------------------------------------------------------- |
+| **Portrait Level**  | Portrait upgrade stage (0–5; maximum varies by rarity).             |
+| **Resonance Level** | Resonance grid progress (0–15).                                     |
+| **Euphoria Stage**  | Post-v2.0 enhancement stage (E0–E4).                               |
+
+#### Psychube (Equipment)
+
+| Field                     | Description                                           |
+| ------------------------- | ----------------------------------------------------- |
+| **Psychube**              | Select equipped psychube from ~150 available options. |
+| **Psychube Level**        | Psychube enhancement level (1–60).                    |
+| **Amplification**         | Amplification tier (A1–A5).                           |
 
 #### Favorites
 

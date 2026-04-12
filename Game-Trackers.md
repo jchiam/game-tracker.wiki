@@ -101,19 +101,19 @@ The tracker automatically scores each character's equipped relics **0–100%** b
 
 #### Progression
 
-| Field               | Description                                                         |
-| ------------------- | ------------------------------------------------------------------- |
-| **Portrait Level**  | Portrait upgrade stage (0–5; maximum varies by rarity).             |
-| **Resonance Level** | Resonance grid progress (0–15).                                     |
-| **Euphoria Stage**  | Post-v2.0 enhancement stage (E0–E4).                               |
+| Field               | Description                                             |
+| ------------------- | ------------------------------------------------------- |
+| **Portrait Level**  | Portrait upgrade stage (0–5; maximum varies by rarity). |
+| **Resonance Level** | Resonance grid progress (0–15).                         |
+| **Euphoria Stage**  | Post-v2.0 enhancement stage (E0–E4).                    |
 
 #### Psychube (Equipment)
 
-| Field                     | Description                                           |
-| ------------------------- | ----------------------------------------------------- |
-| **Psychube**              | Select equipped psychube from ~150 available options. |
-| **Psychube Level**        | Psychube enhancement level (1–60).                    |
-| **Amplification**         | Amplification tier (A1–A5).                           |
+| Field              | Description                                           |
+| ------------------ | ----------------------------------------------------- |
+| **Psychube**       | Select equipped psychube from ~150 available options. |
+| **Psychube Level** | Psychube enhancement level (1–60).                    |
+| **Amplification**  | Amplification tier (A1–A5).                           |
 
 #### Favorites
 

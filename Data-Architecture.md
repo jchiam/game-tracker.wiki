@@ -78,14 +78,14 @@ interface HsrParty {
 
 ```typescript
 interface R1999TrackedArcanist extends Arcanist {
-  dbId?: string;             // Supabase row ID
+  dbId?: string; // Supabase row ID
   isFavorited: boolean;
-  level: number;             // 1–60
-  portraitLevel: number;     // 0–5 (varies by rarity)
-  resonanceLevel: number;    // 0–15
-  euphoriaStage: number;     // 0–4 (E0–E4)
+  level: number; // 1–60
+  portraitLevel: number; // 0–5 (varies by rarity)
+  resonanceLevel: number; // 0–15
+  euphoriaStage: number; // 0–4 (E0–E4)
   psychubeId: number | null; // equipped psychube
-  psychubeLevel: number;     // 1–60
+  psychubeLevel: number; // 1–60
   psychubeAmplification: number; // 1–5 (A1–A5)
 }
 ```
@@ -114,8 +114,8 @@ All tables are defined via SQL migrations in `supabase/migrations/`.
 
 #### R1999 Tables
 
-| Table                     | Columns                                                                                                    | Constraints                         |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Table                     | Columns                                                                                                                                                                                                                         | Constraints                         |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
 | `r1999_tracked_arcanists` | `id UUID PK`, `profile_id TEXT`, `arcanist_id TEXT`, `level INT`, `portrait_level INT`, `resonance_level INT`, `euphoria_stage INT`, `psychube_id INT`, `psychube_level INT`, `psychube_amplification INT`, `is_favorited BOOL` | UNIQUE(`profile_id`, `arcanist_id`) |
 
 ---
@@ -141,12 +141,12 @@ Weekly GitHub Actions pull updated character data from community sources and reg
 
 #### R1999 Data Update (`update-r1999-data.yml`)
 
-| Aspect            | Detail                                                                                                                                                                                                                                                                                                                                              |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Schedule**      | Weekly (Sunday 00:00 UTC), also manually triggerable via `workflow_dispatch`                                                                                                                                                                                                                                                                        |
-| **Script**        | `scripts/update-r1999-data.mjs`                                                                                                                                                                                                                                                                                                                     |
-| **Sources**       | 1. [kornblume](https://github.com/windbow27/kornblume) — arcanist list, rarity, afflatus, image IDs.<br>2. [Reverse: 1999 Fandom Wiki](https://reverse-1999.fandom.com/) — arcanist damage types and full psychube catalogue (list, rarities, images) via MediaWiki batch API.<br>3. [CN ArcanistMap](https://github.com/myssal/Reverse-1999-CN-Asset) — headicon IDs for arcanist mugshots. |
-| **Image Hosting** | [ImageKit](https://imagekit.io/) — arcanist mugshots, full-art portraits, and psychube icons are uploaded via ImageKit API. Supports reupload modes (`--reupload-all`, `--reupload-mugshots`, `--reupload-full-art`, `--reupload-psychubes`).                                                                                                      |
+| Aspect            | Detail                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Schedule**      | Weekly (Sunday 00:00 UTC), also manually triggerable via `workflow_dispatch`                                                                                                                                                                                                                                                                                                                                                |
+| **Script**        | `scripts/update-r1999-data.mjs`                                                                                                                                                                                                                                                                                                                                                                                             |
+| **Sources**       | 1. [kornblume](https://github.com/windbow27/kornblume) — arcanist list, rarity, afflatus, image IDs.<br>2. [Reverse: 1999 Fandom Wiki](https://reverse-1999.fandom.com/) — arcanist damage types and full psychube catalogue (list, rarities, images) via MediaWiki batch API.<br>3. [CN ArcanistMap](https://github.com/myssal/Reverse-1999-CN-Asset) — headicon IDs for arcanist mugshots.                                |
+| **Image Hosting** | [ImageKit](https://imagekit.io/) — arcanist mugshots, full-art portraits, and psychube icons are uploaded via ImageKit API. Supports reupload modes (`--reupload-all`, `--reupload-mugshots`, `--reupload-full-art`, `--reupload-psychubes`).                                                                                                                                                                               |
 | **Process**       | 1. Fetch arcanist list from kornblume; enrich with damage types from Fandom Wiki.<br>2. Download/upload arcanist mugshots and full-art portraits to ImageKit.<br>3. Regenerate `src/data/reverse1999/arcanists.ts`.<br>4. Fetch psychube list (~150 entries) from Fandom Wiki; download/upload psychube icons to ImageKit.<br>5. Regenerate `src/data/reverse1999/psychubes.ts`.<br>6. Create a PR if changes are detected. |
 
 ### User Data (Supabase)
@@ -213,7 +213,7 @@ Content Security Policy and other security headers are configured in `vercel.jso
 
 ## Image Hosting
 
-| Game                  | Strategy                                                                                                                                                                                                                         |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Honkai: Star Rail** | Images served locally from `public/assets/honkai-star-rail/` (downloaded by the data update workflow).                                                                                                                           |
+| Game                  | Strategy                                                                                                                                                                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Honkai: Star Rail** | Images served locally from `public/assets/honkai-star-rail/` (downloaded by the data update workflow).                                                                                                                                |
 | **Reverse: 1999**     | Arcanist mugshots, full-art portraits, and psychube icons served via **ImageKit** (`src/lib/imagekit.ts`) with on-the-fly transformations (face-centered crops, resizing). Falls back to local paths when ImageKit is not configured. |

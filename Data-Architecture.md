@@ -90,6 +90,47 @@ interface R1999TrackedArcanist extends Arcanist {
 }
 ```
 
+#### Neverness to Everness
+
+**Tracked Character** — extends the static `N2ECharacter` definition:
+
+```typescript
+interface N2ETrackedCharacter extends N2ECharacter {
+  dbId?: string;
+  isFavorited: boolean;
+  level: number; // 1–90
+  awakening: boolean[]; // 6 individual toggle slots
+  resonanceCount: number; // 0–6
+  arcId: string | null; // equipped arc ID from catalog
+  arcLevel: number;
+  arcTier: number; // 1–5 (T1–T5)
+  cartridgeRarity: string | null; // 'B' | 'A' | 'S'
+  cartridgeLevel: number; // 0–20
+  cartridgeMainStat: string | null;
+  cartridgeSubStats: string[]; // up to 4 stat types
+  cartridgePreferences: {
+    mainStats: BuildStat[];
+    subStats: BuildStat[];
+    comments?: string;
+  };
+}
+```
+
+**Party:**
+
+```typescript
+interface N2EParty {
+  id: string;
+  profileId: string;
+  name: string;
+  notes: string | null;
+  tier: string | null;
+  isFavorited: boolean;
+  members: N2EPartyMember[]; // characterId + slotIndex (0–3)
+  createdAt: string;
+}
+```
+
 ### Supabase Database Schema
 
 All tables are defined via SQL migrations in `supabase/migrations/`.
@@ -117,6 +158,16 @@ All tables are defined via SQL migrations in `supabase/migrations/`.
 | Table                     | Columns                                                                                                                                                                                                                         | Constraints                         |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
 | `r1999_tracked_arcanists` | `id UUID PK`, `profile_id TEXT`, `arcanist_id TEXT`, `level INT`, `portrait_level INT`, `resonance_level INT`, `euphoria_stage INT`, `psychube_id INT`, `psychube_level INT`, `psychube_amplification INT`, `is_favorited BOOL` | UNIQUE(`profile_id`, `arcanist_id`) |
+
+#### N2E Tables
+
+| Table | Columns | Constraints |
+| --- | --- | --- |
+| `n2e_tracked_characters` | `id UUID PK`, `profile_id TEXT`, `character_id TEXT`, `level INT`, `awakening_slots BOOL[6]`, `resonance_count INT`, `arc_id TEXT`, `arc_level INT`, `arc_tier INT`, `cartridge_rarity TEXT`, `cartridge_level INT`, `cartridge_main_stat TEXT`, `cartridge_sub_stats TEXT[]`, `cartridge_comments TEXT`, `is_favorited BOOL` | UNIQUE(`profile_id`, `character_id`) |
+| `n2e_cartridge_preference_main_stats` | `id UUID PK`, `tracked_character_id UUID FK`, `stat TEXT`, `operator_to_next TEXT`, `order_index INT` | — |
+| `n2e_cartridge_preference_sub_stats` | `id UUID PK`, `tracked_character_id UUID FK`, `stat TEXT`, `operator_to_next TEXT`, `order_index INT` | — |
+| `n2e_parties` | `id UUID PK`, `profile_id TEXT`, `name TEXT`, `notes TEXT`, `tier TEXT`, `is_favorited BOOL`, `created_at TIMESTAMPTZ` | — |
+| `n2e_party_members` | `id UUID PK`, `party_id UUID FK`, `character_id TEXT`, `slot_index INT` (0–3) | UNIQUE(`party_id`, `slot_index`) |
 
 ---
 
@@ -148,6 +199,16 @@ Weekly GitHub Actions pull updated character data from community sources and reg
 | **Sources**       | 1. [kornblume](https://github.com/windbow27/kornblume) — arcanist list, rarity, afflatus, image IDs.<br>2. [Reverse: 1999 Fandom Wiki](https://reverse-1999.fandom.com/) — arcanist damage types and full psychube catalogue (list, rarities, images) via MediaWiki batch API.<br>3. [CN ArcanistMap](https://github.com/myssal/Reverse-1999-CN-Asset) — headicon IDs for arcanist mugshots.                                |
 | **Image Hosting** | [ImageKit](https://imagekit.io/) — arcanist mugshots, full-art portraits, and psychube icons are uploaded via ImageKit API. Supports reupload modes (`--reupload-all`, `--reupload-mugshots`, `--reupload-full-art`, `--reupload-psychubes`).                                                                                                                                                                               |
 | **Process**       | 1. Fetch arcanist list from kornblume; enrich with damage types from Fandom Wiki.<br>2. Download/upload arcanist mugshots and full-art portraits to ImageKit.<br>3. Regenerate `src/data/reverse1999/arcanists.ts`.<br>4. Fetch psychube list (~150 entries) from Fandom Wiki; download/upload psychube icons to ImageKit.<br>5. Regenerate `src/data/reverse1999/psychubes.ts`.<br>6. Create a PR if changes are detected. |
+
+#### N2E Data Update (`update-n2e-data.yml`)
+
+| Aspect | Detail |
+| --- | --- |
+| **Schedule** | Weekly (Sunday 00:00 UTC), also manually triggerable via `workflow_dispatch` |
+| **Script** | `scripts/update-n2e-data.mjs` |
+| **Sources** | 1. [everness.info GraphQL API](https://everness.info/api/graphql) — esper list, attributes (rarity, element, arc type), arc catalog, cartridge stat types.<br>2. [NTE_Assets](https://github.com/Waifus-Grace/NTE_Assets) — character avatar images (256px PNG) and arc icon images. |
+| **Image Hosting** | [ImageKit](https://imagekit.io/) — character avatars and arc icons uploaded via ImageKit API. Supports `--reupload-all` and `--reupload-arcs` flags. |
+| **Process** | 1. Fetch esper and arc data via GraphQL queries.<br>2. Fetch cartridge stat definitions (`mainStatCore`, `subStats` queries).<br>3. Download/upload character avatars and arc icons to ImageKit.<br>4. Regenerate `src/data/neverness-to-everness/characters.ts`, `arcs.ts`, and `cartridge-stats.ts`.<br>5. Create a PR if changes are detected. |
 
 ### User Data (Supabase)
 
@@ -217,3 +278,4 @@ Content Security Policy and other security headers are configured in `vercel.jso
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Honkai: Star Rail** | Images served locally from `public/assets/honkai-star-rail/` (downloaded by the data update workflow).                                                                                                                                |
 | **Reverse: 1999**     | Arcanist mugshots, full-art portraits, and psychube icons served via **ImageKit** (`src/lib/imagekit.ts`) with on-the-fly transformations (face-centered crops, resizing). Falls back to local paths when ImageKit is not configured. |
+| **Neverness to Everness** | Character avatars and arc icons served via **ImageKit**. Avatars sourced from [NTE_Assets](https://github.com/Waifus-Grace/NTE_Assets) GitHub repo. Falls back to local paths when ImageKit is not configured. |

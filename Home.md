@@ -1,6 +1,6 @@
 # Home
 
-**The JonZone Tracker** is a web application for tracking game progress in **Honkai: Star Rail** and **Reverse: 1999**. It provides character roster management, equipment tracking, build optimization, and party planning — all backed by a Supabase PostgreSQL database and authenticated via Google Sign-In.
+**The JonZone Tracker** is a web application for tracking game progress in **Honkai: Star Rail**, **Reverse: 1999**, and **Neverness to Everness**. It provides character roster management, equipment tracking, build optimization, and party planning — all backed by a Supabase PostgreSQL database and authenticated via Google Sign-In.
 
 - **Source:** [github.com/jchiam/game-tracker](https://github.com/jchiam/game-tracker)
 
@@ -10,6 +10,7 @@
 | ---------------------------------------------------- | --------- | ------------------- |
 | [Honkai: Star Rail](https://hsr.hoyoverse.com/)      | HoYoverse | `/honkai-star-rail` |
 | [Reverse: 1999](https://re1999.bluepoch.com/en/home) | Bluepoch  | `/reverse-1999`     |
+| [Neverness to Everness](https://n2e.hottastudio.com/) | Hotta Studio | `/neverness-to-everness` |
 
 ## Tech Stack
 
@@ -21,7 +22,7 @@
 | Database       | Supabase (PostgreSQL)           |
 | Authentication | Supabase Auth (Google OAuth)    |
 | Deployment     | Vercel                          |
-| Image Hosting  | Local assets + ImageKit (R1999) |
+| Image Hosting  | ImageKit CDN (R1999, N2E) + local assets (HSR) |
 | Testing        | Vitest (unit), Playwright (e2e) |
 | CI/CD          | GitHub Actions                  |
 
@@ -33,8 +34,9 @@ src/
 ├── hooks/             # React hooks (auth, debounced saves, per-game hooks)
 ├── pages/
 │   ├── SelectionPage.tsx
-│   ├── honkai-star-rail/   # HSR tracker (components, hooks integration)
-│   └── reverse-1999/       # R1999 tracker (components, hooks integration)
+│   ├── honkai-star-rail/        # HSR tracker
+│   ├── reverse-1999/            # R1999 tracker
+│   └── neverness-to-everness/   # N2E tracker
 ├── services/          # Supabase CRUD operations per game
 ├── data/              # Static TypeScript data (characters, relics, etc.)
 ├── lib/               # Supabase client, ImageKit utilities
@@ -56,7 +58,7 @@ Each game tracker follows the same architectural pattern:
 - **Debounced saves** — Changes are batched and saved after 1 second of inactivity, reducing database writes.
 - **Row Level Security** — Supabase RLS ensures users can only access their own data.
 - **Automated data updates** — Weekly GitHub Actions pull latest character rosters from community data sources.
-- **Build scoring** — HSR tracker scores relic builds against user-defined preferences (0–100%).
+- **Build scoring** — HSR tracker scores relic builds and N2E tracker scores cartridge builds against user-defined preferences (0–100%).
 - **Party management** — Create and name parties of up to 4 characters.
 
 ## Wiki Pages

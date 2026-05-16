@@ -126,6 +126,77 @@ The tracker automatically scores each character's equipped relics **0–100%** b
 
 ---
 
+## Neverness to Everness
+
+**Route:** `/neverness-to-everness`
+
+### Esper Roster
+
+- **17 playable espers** (including both Zero variants merged), across S-Rank and A-Rank rarities.
+- Each esper has **name**, **Esper Type** (Cosmos / Incantation / Anima / Psyche / Lakshana / Chaos), **Arc Type** (Solid / Liquid / Gas / Plasma / Synthesis), and **combat roles** (Damage, Main DPS, Burst DPS, DoT, Survival, Shield, Healing, Buff, Control, DMG Boost, etc.).
+- Esper data is synced weekly from the [everness.info GraphQL API](https://everness.info/api/graphql) via a GitHub Action. Character avatar images come from the [NTE_Assets](https://github.com/Waifus-Grace/NTE_Assets) GitHub repository.
+
+### Tracking Features
+
+#### Level
+
+| Field     | Description               |
+| --------- | ------------------------- |
+| **Level** | Track esper level (1–90). |
+
+#### Progression
+
+| Field               | Description                                           |
+| ------------------- | ----------------------------------------------------- |
+| **Awakening**       | 6 individual toggle slots (A1–A6), each on/off.       |
+| **Resonance Count** | Resonance activations (0–6).                          |
+
+#### Arc (Weapon)
+
+| Field          | Description                                              |
+| -------------- | -------------------------------------------------------- |
+| **Arc**        | Select equipped arc from 44 available options.           |
+| **Arc Level**  | Arc enhancement level (1–80).                            |
+| **Arc Tier**   | Tier upgrade stage (T1–T5).                              |
+
+#### Cartridge (Console Equipment)
+
+| Field               | Description                                              |
+| ------------------- | -------------------------------------------------------- |
+| **Rarity**          | B (Blue), A (Pink), or S (Orange).                       |
+| **Main Stat**       | 1 main stat from 15 possible types.                     |
+| **Sub Stats**       | Up to 4 sub stats from 11 possible types.               |
+| **Level**           | Enhancement level (0–20); sub stats unlock at +5/+10/+15/+20. |
+
+Cartridge editing uses a modal dialog with two tabs (matching the HSR relic editor pattern):
+- **Equip Cartridge** — set rarity, main stat, sub stats, level.
+- **Build Preferences** — define preferred main/sub stat priority chains with operators.
+
+#### Cartridge Scoring
+
+The tracker scores each esper's equipped cartridge **0–100%** based on build preferences:
+
+- **Main stat contribution:** 40% of total score.
+- **Sub-stat contribution:** 60% of total score.
+- Grade badges: S (90+), A (70–89), B (50–69), C (30–49), D (<30).
+
+#### Favorites
+
+- Pin espers as **favorites** to keep them at the top of the roster list.
+
+#### Search & Sort
+
+- **Fuzzy search** by esper name, esper type, arc type, or combat roles.
+- **Sort** roster alphabetically or by level.
+
+#### Party Management
+
+- **Create, edit, and delete** named parties.
+- Each party holds up to **4 espers** with assigned slot positions.
+- Parties support custom **names**, **notes**, and **tier** ratings.
+
+---
+
 ## Shared Features
 
 ### Authentication Gate

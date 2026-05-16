@@ -125,6 +125,7 @@ Triggered on **push and pull requests** to **main**. Runs Vitest with coverage a
 | ----------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `update-hsr-data.yml`   | Weekly (Sunday 00:00 UTC) | Pulls latest HSR character data from StarRailRes, downloads images, regenerates static data files                                                                       |
 | `update-r1999-data.yml` | Weekly (Sunday 00:00 UTC) | Pulls latest R1999 arcanist and psychube data from multiple sources (kornblume, Fandom Wiki, CN ArcanistMap), uploads images to ImageKit, regenerates static data files |
+| `update-n2e-data.yml`   | Weekly (Sunday 00:00 UTC) | Pulls latest N2E esper, arc, and cartridge stat data from everness.info GraphQL API, downloads images from NTE_Assets GitHub repo, uploads to ImageKit, regenerates static data files |
 
 Both data update workflows:
 
@@ -149,7 +150,7 @@ GitHub's CodeQL scanning is enabled for security analysis of the codebase.
 ```
 .github/workflows/     # CI/CD pipelines
 public/                # Static assets (images, favicon)
-scripts/               # Data update scripts (update-hsr-data.mjs, update-r1999-data.mjs)
+scripts/               # Data update scripts (update-hsr-data.mjs, update-r1999-data.mjs, update-n2e-data.mjs)
 src/
 ├── components/        # Shared UI components
 ├── hooks/             # React hooks (auth, debounced saves, per-game)

@@ -121,10 +121,10 @@ Triggered on **push and pull requests** to **main**. Runs Vitest with coverage a
 
 ### Data Update Workflows
 
-| Workflow                | Schedule                  | Purpose                                                                                                                                                                 |
-| ----------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `update-hsr-data.yml`   | Weekly (Sunday 00:00 UTC) | Pulls latest HSR character data from StarRailRes, downloads images, regenerates static data files                                                                       |
-| `update-r1999-data.yml` | Weekly (Sunday 00:00 UTC) | Pulls latest R1999 arcanist and psychube data from multiple sources (kornblume, Fandom Wiki, CN ArcanistMap), uploads images to ImageKit, regenerates static data files |
+| Workflow                | Schedule                  | Purpose                                                                                                                                                                               |
+| ----------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `update-hsr-data.yml`   | Weekly (Sunday 00:00 UTC) | Pulls latest HSR character data from StarRailRes, downloads images, regenerates static data files                                                                                     |
+| `update-r1999-data.yml` | Weekly (Sunday 00:00 UTC) | Pulls latest R1999 arcanist and psychube data from multiple sources (kornblume, Fandom Wiki, CN ArcanistMap), uploads images to ImageKit, regenerates static data files               |
 | `update-n2e-data.yml`   | Weekly (Sunday 00:00 UTC) | Pulls latest N2E esper, arc, and cartridge stat data from everness.info GraphQL API, downloads images from NTE_Assets GitHub repo, uploads to ImageKit, regenerates static data files |
 
 Both data update workflows:

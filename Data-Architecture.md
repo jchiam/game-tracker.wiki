@@ -161,13 +161,13 @@ All tables are defined via SQL migrations in `supabase/migrations/`.
 
 #### N2E Tables
 
-| Table | Columns | Constraints |
-| --- | --- | --- |
-| `n2e_tracked_characters` | `id UUID PK`, `profile_id TEXT`, `character_id TEXT`, `level INT`, `awakening_slots BOOL[6]`, `resonance_count INT`, `arc_id TEXT`, `arc_level INT`, `arc_tier INT`, `cartridge_rarity TEXT`, `cartridge_level INT`, `cartridge_main_stat TEXT`, `cartridge_sub_stats TEXT[]`, `cartridge_comments TEXT`, `is_favorited BOOL` | UNIQUE(`profile_id`, `character_id`) |
-| `n2e_cartridge_preference_main_stats` | `id UUID PK`, `tracked_character_id UUID FK`, `stat TEXT`, `operator_to_next TEXT`, `order_index INT` | — |
-| `n2e_cartridge_preference_sub_stats` | `id UUID PK`, `tracked_character_id UUID FK`, `stat TEXT`, `operator_to_next TEXT`, `order_index INT` | — |
-| `n2e_parties` | `id UUID PK`, `profile_id TEXT`, `name TEXT`, `notes TEXT`, `tier TEXT`, `is_favorited BOOL`, `created_at TIMESTAMPTZ` | — |
-| `n2e_party_members` | `id UUID PK`, `party_id UUID FK`, `character_id TEXT`, `slot_index INT` (0–3) | UNIQUE(`party_id`, `slot_index`) |
+| Table                                 | Columns                                                                                                                                                                                                                                                                                                                       | Constraints                          |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `n2e_tracked_characters`              | `id UUID PK`, `profile_id TEXT`, `character_id TEXT`, `level INT`, `awakening_slots BOOL[6]`, `resonance_count INT`, `arc_id TEXT`, `arc_level INT`, `arc_tier INT`, `cartridge_rarity TEXT`, `cartridge_level INT`, `cartridge_main_stat TEXT`, `cartridge_sub_stats TEXT[]`, `cartridge_comments TEXT`, `is_favorited BOOL` | UNIQUE(`profile_id`, `character_id`) |
+| `n2e_cartridge_preference_main_stats` | `id UUID PK`, `tracked_character_id UUID FK`, `stat TEXT`, `operator_to_next TEXT`, `order_index INT`                                                                                                                                                                                                                         | —                                    |
+| `n2e_cartridge_preference_sub_stats`  | `id UUID PK`, `tracked_character_id UUID FK`, `stat TEXT`, `operator_to_next TEXT`, `order_index INT`                                                                                                                                                                                                                         | —                                    |
+| `n2e_parties`                         | `id UUID PK`, `profile_id TEXT`, `name TEXT`, `notes TEXT`, `tier TEXT`, `is_favorited BOOL`, `created_at TIMESTAMPTZ`                                                                                                                                                                                                        | —                                    |
+| `n2e_party_members`                   | `id UUID PK`, `party_id UUID FK`, `character_id TEXT`, `slot_index INT` (0–3)                                                                                                                                                                                                                                                 | UNIQUE(`party_id`, `slot_index`)     |
 
 ---
 
@@ -202,13 +202,13 @@ Weekly GitHub Actions pull updated character data from community sources and reg
 
 #### N2E Data Update (`update-n2e-data.yml`)
 
-| Aspect | Detail |
-| --- | --- |
-| **Schedule** | Weekly (Sunday 00:00 UTC), also manually triggerable via `workflow_dispatch` |
-| **Script** | `scripts/update-n2e-data.mjs` |
-| **Sources** | 1. [everness.info GraphQL API](https://everness.info/api/graphql) — esper list, attributes (rarity, element, arc type), arc catalog, cartridge stat types.<br>2. [NTE_Assets](https://github.com/Waifus-Grace/NTE_Assets) — character avatar images (256px PNG) and arc icon images. |
-| **Image Hosting** | [ImageKit](https://imagekit.io/) — character avatars and arc icons uploaded via ImageKit API. Supports `--reupload-all` and `--reupload-arcs` flags. |
-| **Process** | 1. Fetch esper and arc data via GraphQL queries.<br>2. Fetch cartridge stat definitions (`mainStatCore`, `subStats` queries).<br>3. Download/upload character avatars and arc icons to ImageKit.<br>4. Regenerate `src/data/neverness-to-everness/characters.ts`, `arcs.ts`, and `cartridge-stats.ts`.<br>5. Create a PR if changes are detected. |
+| Aspect            | Detail                                                                                                                                                                                                                                                                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Schedule**      | Weekly (Sunday 00:00 UTC), also manually triggerable via `workflow_dispatch`                                                                                                                                                                                                                                                                      |
+| **Script**        | `scripts/update-n2e-data.mjs`                                                                                                                                                                                                                                                                                                                     |
+| **Sources**       | 1. [everness.info GraphQL API](https://everness.info/api/graphql) — esper list, attributes (rarity, element, arc type), arc catalog, cartridge stat types.<br>2. [NTE_Assets](https://github.com/Waifus-Grace/NTE_Assets) — character avatar images (256px PNG) and arc icon images.                                                              |
+| **Image Hosting** | [ImageKit](https://imagekit.io/) — character avatars and arc icons uploaded via ImageKit API. Supports `--reupload-all` and `--reupload-arcs` flags.                                                                                                                                                                                              |
+| **Process**       | 1. Fetch esper and arc data via GraphQL queries.<br>2. Fetch cartridge stat definitions (`mainStatCore`, `subStats` queries).<br>3. Download/upload character avatars and arc icons to ImageKit.<br>4. Regenerate `src/data/neverness-to-everness/characters.ts`, `arcs.ts`, and `cartridge-stats.ts`.<br>5. Create a PR if changes are detected. |
 
 ### User Data (Supabase)
 
@@ -274,8 +274,8 @@ Content Security Policy and other security headers are configured in `vercel.jso
 
 ## Image Hosting
 
-| Game                  | Strategy                                                                                                                                                                                                                              |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Honkai: Star Rail** | Images served locally from `public/assets/honkai-star-rail/` (downloaded by the data update workflow).                                                                                                                                |
-| **Reverse: 1999**     | Arcanist mugshots, full-art portraits, and psychube icons served via **ImageKit** (`src/lib/imagekit.ts`) with on-the-fly transformations (face-centered crops, resizing). Falls back to local paths when ImageKit is not configured. |
-| **Neverness to Everness** | Character avatars and arc icons served via **ImageKit**. Avatars sourced from [NTE_Assets](https://github.com/Waifus-Grace/NTE_Assets) GitHub repo. Falls back to local paths when ImageKit is not configured. |
+| Game                      | Strategy                                                                                                                                                                                                                              |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Honkai: Star Rail**     | Images served locally from `public/assets/honkai-star-rail/` (downloaded by the data update workflow).                                                                                                                                |
+| **Reverse: 1999**         | Arcanist mugshots, full-art portraits, and psychube icons served via **ImageKit** (`src/lib/imagekit.ts`) with on-the-fly transformations (face-centered crops, resizing). Falls back to local paths when ImageKit is not configured. |
+| **Neverness to Everness** | Character avatars and arc icons served via **ImageKit**. Avatars sourced from [NTE_Assets](https://github.com/Waifus-Grace/NTE_Assets) GitHub repo. Falls back to local paths when ImageKit is not configured.                        |

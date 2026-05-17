@@ -6,25 +6,25 @@
 
 ## Supported Games
 
-| Game                                                 | Developer | Tracker Route       |
-| ---------------------------------------------------- | --------- | ------------------- |
-| [Honkai: Star Rail](https://hsr.hoyoverse.com/)      | HoYoverse | `/honkai-star-rail` |
-| [Reverse: 1999](https://re1999.bluepoch.com/en/home) | Bluepoch  | `/reverse-1999`     |
+| Game                                                  | Developer    | Tracker Route            |
+| ----------------------------------------------------- | ------------ | ------------------------ |
+| [Honkai: Star Rail](https://hsr.hoyoverse.com/)       | HoYoverse    | `/honkai-star-rail`      |
+| [Reverse: 1999](https://re1999.bluepoch.com/en/home)  | Bluepoch     | `/reverse-1999`          |
 | [Neverness to Everness](https://n2e.hottastudio.com/) | Hotta Studio | `/neverness-to-everness` |
 
 ## Tech Stack
 
-| Layer          | Technology                      |
-| -------------- | ------------------------------- |
-| Frontend       | React 19 + TypeScript           |
-| Routing        | React Router v7                 |
-| Styling        | Custom CSS (dark theme)         |
-| Database       | Supabase (PostgreSQL)           |
-| Authentication | Supabase Auth (Google OAuth)    |
-| Deployment     | Vercel                          |
+| Layer          | Technology                                     |
+| -------------- | ---------------------------------------------- |
+| Frontend       | React 19 + TypeScript                          |
+| Routing        | React Router v7                                |
+| Styling        | Custom CSS (dark theme)                        |
+| Database       | Supabase (PostgreSQL)                          |
+| Authentication | Supabase Auth (Google OAuth)                   |
+| Deployment     | Vercel                                         |
 | Image Hosting  | ImageKit CDN (R1999, N2E) + local assets (HSR) |
-| Testing        | Vitest (unit), Playwright (e2e) |
-| CI/CD          | GitHub Actions                  |
+| Testing        | Vitest (unit), Playwright (e2e)                |
+| CI/CD          | GitHub Actions                                 |
 
 ## Architecture Overview
 

@@ -146,29 +146,30 @@ The tracker automatically scores each character's equipped relics **0–100%** b
 
 #### Progression
 
-| Field               | Description                                           |
-| ------------------- | ----------------------------------------------------- |
-| **Awakening**       | 6 individual toggle slots (A1–A6), each on/off.       |
-| **Resonance Count** | Resonance activations (0–6).                          |
+| Field               | Description                                     |
+| ------------------- | ----------------------------------------------- |
+| **Awakening**       | 6 individual toggle slots (A1–A6), each on/off. |
+| **Resonance Count** | Resonance activations (0–6).                    |
 
 #### Arc (Weapon)
 
-| Field          | Description                                              |
-| -------------- | -------------------------------------------------------- |
-| **Arc**        | Select equipped arc from 44 available options.           |
-| **Arc Level**  | Arc enhancement level (1–80).                            |
-| **Arc Tier**   | Tier upgrade stage (T1–T5).                              |
+| Field         | Description                                    |
+| ------------- | ---------------------------------------------- |
+| **Arc**       | Select equipped arc from 44 available options. |
+| **Arc Level** | Arc enhancement level (1–80).                  |
+| **Arc Tier**  | Tier upgrade stage (T1–T5).                    |
 
 #### Cartridge (Console Equipment)
 
-| Field               | Description                                              |
-| ------------------- | -------------------------------------------------------- |
-| **Rarity**          | B (Blue), A (Pink), or S (Orange).                       |
-| **Main Stat**       | 1 main stat from 15 possible types.                     |
-| **Sub Stats**       | Up to 4 sub stats from 11 possible types.               |
-| **Level**           | Enhancement level (0–20); sub stats unlock at +5/+10/+15/+20. |
+| Field         | Description                                                   |
+| ------------- | ------------------------------------------------------------- |
+| **Rarity**    | B (Blue), A (Pink), or S (Orange).                            |
+| **Main Stat** | 1 main stat from 15 possible types.                           |
+| **Sub Stats** | Up to 4 sub stats from 11 possible types.                     |
+| **Level**     | Enhancement level (0–20); sub stats unlock at +5/+10/+15/+20. |
 
 Cartridge editing uses a modal dialog with two tabs (matching the HSR relic editor pattern):
+
 - **Equip Cartridge** — set rarity, main stat, sub stats, level.
 - **Build Preferences** — define preferred main/sub stat priority chains with operators.
 

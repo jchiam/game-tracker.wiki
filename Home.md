@@ -31,7 +31,7 @@
 ```
 src/
 ├── components/        # Shared UI components (Navbar, GameSwitcher, etc.)
-├── hooks/             # React hooks (auth, debounced saves, per-game hooks)
+├── hooks/             # Shared base hooks (useRoster, useParties, usePendingSaves) + per-game hooks
 ├── pages/
 │   ├── SelectionPage.tsx
 │   ├── honkai-star-rail/        # HSR tracker
@@ -48,7 +48,7 @@ Each game tracker follows the same architectural pattern:
 
 1. **Static data** in `src/data/<game>/` — character rosters, relic sets, etc.
 2. **Service layer** in `src/services/<game>/` — CRUD operations against Supabase.
-3. **Custom hook** in `src/hooks/<game>/` — Manages React state, DB sync, exposes operations.
+3. **Custom hook** in `src/hooks/<game>/` — Manages React state, DB sync, exposes operations. The roster and party hooks delegate their shared lifecycle (load, optimistic add/remove with rollback, debounced saves, search/sort) to the generic `useRoster` and `useParties` base hooks in `src/hooks/`, layering on each game's typed field updaters.
 4. **Page component** in `src/pages/<game>/` — Renders UI, passes data to card components.
 5. **Card components** in `src/pages/<game>/components/` — Character cards, modals, etc.
 

@@ -235,6 +235,8 @@ UI renders tracked data
 Debounced saves batch writes after 1s of inactivity
 ```
 
+The per-game hooks share their lifecycle through two generic base hooks in `src/hooks/` — `useRoster` (load, optimistic add/remove with rollback, in-flight insert dedup, debounced saves, Fuse search + favorited-first sort) and `useParties` (load, save-then-reload, optimistic delete, favorite toggle with rollback). Each game layers on its own typed field updaters. Those updaters emit a typed camelCase patch (e.g. `R1999ArcanistPatch`, `HsrCharacterPatch`); the service layer owns the camelCase → snake_case column mapping, so DB column names stay a service-private detail and field typos are caught by the type checker.
+
 ---
 
 ## Authentication & Security

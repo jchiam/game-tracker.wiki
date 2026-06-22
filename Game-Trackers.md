@@ -198,6 +198,43 @@ The tracker scores each esper's equipped cartridge **0–100%** based on build p
 
 ---
 
+## Arknights: Endfield
+
+**Route:** `/arknights-endfield`
+
+### Operator Roster
+
+- Playable operators across 4-star, 5-star, and 6-star rarities.
+- Each operator has **name**, **Class** (Vanguard / Guard / Defender / Sniper / Caster / Medic / Supporter / Specialist), **Element** (Nature / Fire / Cold / Thunder / Physical), and **Weapon** type.
+- Operator catalog is hand-authored in `src/data/arknights-endfield/operators.ts` (pending a stable structured data source for automated updates).
+
+### Tracking Features
+
+#### Level & Potential
+
+| Field         | Description                             |
+| ------------- | --------------------------------------- |
+| **Level**     | Track operator level.                   |
+| **Potential** | Potential upgrade stage (0–5).          |
+
+#### Favorites
+
+- Pin operators as **favorites** to keep them at the top of the roster list.
+
+#### Search & Sort
+
+- **Fuzzy search** by operator name, class, element, or weapon type.
+- **Sort** roster alphabetically or by level.
+
+#### Party Management
+
+- **Create, edit, and delete** named parties (squads).
+- Each party holds up to **4 operators** with assigned slot positions.
+- Parties support custom **names** and **notes**.
+- Parties are stored per user profile in the database.
+
+---
+
 ## Shared Features
 
 ### Authentication Gate

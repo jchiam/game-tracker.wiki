@@ -149,7 +149,6 @@ The tracker automatically scores each character's equipped relics **0–100%** b
 | Field               | Description                                     |
 | ------------------- | ----------------------------------------------- |
 | **Awakening**       | 6 individual toggle slots (A1–A6), each on/off. |
-| **Resonance Count** | Resonance activations (0–6).                    |
 
 #### Arc (Weapon)
 

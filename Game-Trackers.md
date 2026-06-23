@@ -146,9 +146,9 @@ The tracker automatically scores each character's equipped relics **0–100%** b
 
 #### Progression
 
-| Field               | Description                                     |
-| ------------------- | ----------------------------------------------- |
-| **Awakening**       | 6 individual toggle slots (A1–A6), each on/off. |
+| Field         | Description                                     |
+| ------------- | ----------------------------------------------- |
+| **Awakening** | 6 individual toggle slots (A1–A6), each on/off. |
 
 #### Arc (Weapon)
 

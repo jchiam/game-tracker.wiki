@@ -161,12 +161,13 @@ The tracker automatically scores each character's equipped relics **0–100%** b
 
 #### Cartridge (Console Equipment)
 
-| Field         | Description                                                   |
-| ------------- | ------------------------------------------------------------- |
-| **Rarity**    | B (Blue), A (Pink), or S (Orange).                            |
-| **Main Stat** | 1 main stat from 15 possible types.                           |
-| **Sub Stats** | Up to 4 sub stats from 11 possible types.                     |
-| **Level**     | Enhancement level (0–20); sub stats unlock at +5/+10/+15/+20. |
+| Field            | Description                                                   |
+| ---------------- | ------------------------------------------------------------- |
+| **Cartridge ID** | Named cartridge identity (e.g. `Cosmos_orange`).              |
+| **Rarity**       | B (Blue), A (Pink), or S (Orange).                            |
+| **Main Stat**    | 1 main stat from 15 possible types.                           |
+| **Sub Stats**    | Up to 4 sub stats from 11 possible types.                     |
+| **Level**        | Enhancement level (0–20); sub stats unlock at +5/+10/+15/+20. |
 
 Cartridge editing uses a modal dialog with two tabs (matching the HSR relic editor pattern):
 
@@ -205,17 +206,17 @@ The tracker scores each esper's equipped cartridge **0–100%** based on build p
 ### Operator Roster
 
 - Playable operators across 4-star, 5-star, and 6-star rarities.
-- Each operator has **name**, **Class** (Vanguard / Guard / Defender / Sniper / Caster / Medic / Supporter / Specialist), **Element** (Nature / Fire / Cold / Thunder / Physical), and **Weapon** type.
-- Operator catalog is hand-authored in `src/data/arknights-endfield/operators.ts` (pending a stable structured data source for automated updates).
+- Each operator has **name**, **Class** (Vanguard / Guard / Defender / Striker / Caster / Supporter), **Element** (Nature / Heat / Physical / Cryo / Electric), and **Weapon** type (Sword / Greatsword / Polearm / Handcannon / Arts Unit).
+- Operator portrait images are seeded from [Prydwen.gg](https://www.prydwen.gg/) and uploaded to ImageKit.
 
 ### Tracking Features
 
 #### Level & Potential
 
-| Field         | Description                             |
-| ------------- | --------------------------------------- |
-| **Level**     | Track operator level.                   |
-| **Potential** | Potential upgrade stage (0–5).          |
+| Field         | Description                                 |
+| ------------- | ------------------------------------------- |
+| **Level**     | Track operator level (1–90).                |
+| **Potential** | Potential unlock stage (P0–P5).             |
 
 #### Favorites
 

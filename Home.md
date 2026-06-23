@@ -23,7 +23,7 @@
 | Database       | Supabase (PostgreSQL)                          |
 | Authentication | Supabase Auth (Google OAuth)                   |
 | Deployment     | Vercel                                         |
-| Image Hosting  | ImageKit CDN (R1999, N2E) + local assets (HSR) |
+| Image Hosting  | ImageKit CDN (all games)                       |
 | Testing        | Vitest (unit), Playwright (e2e)                |
 | CI/CD          | GitHub Actions                                 |
 

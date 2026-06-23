@@ -27,12 +27,12 @@ Copy `.env.template` to `.env.local` and fill in the required values:
 cp .env.template .env.local
 ```
 
-| Variable                     | Description                                       |
-| ---------------------------- | ------------------------------------------------- |
-| `VITE_SUPABASE_URL`          | Your Supabase project URL                         |
-| `VITE_SUPABASE_ANON_KEY`     | Supabase anon (public) key                        |
+| Variable                     | Description                                               |
+| ---------------------------- | --------------------------------------------------------- |
+| `VITE_SUPABASE_URL`          | Your Supabase project URL                                 |
+| `VITE_SUPABASE_ANON_KEY`     | Supabase anon (public) key                                |
 | `VITE_IMAGEKIT_URL_ENDPOINT` | (Optional) ImageKit URL endpoint for CDN image resolution |
-| `VITE_IMAGEKIT_PUBLIC_KEY`   | (Optional) ImageKit public key                    |
+| `VITE_IMAGEKIT_PUBLIC_KEY`   | (Optional) ImageKit public key                            |
 
 ### Running the Dev Server
 
@@ -109,11 +109,11 @@ Triggered on every **push** and **pull request**.
 
 **Jobs:**
 
-| Job                | Steps                                                                                                                                                                                                                              |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Job                | Steps                                                                                                                                                                                                                                                                                                     |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **build_and_test** | 1. Checkout code<br>2. Setup Node.js<br>3. Install dependencies (`npm ci`)<br>4. Format check (`npm run format:check`)<br>5. Lint (`npm run lint`)<br>6. Unit tests (Vitest)<br>7. Build (Vite)<br>8. Security audit (`npm audit`)<br>9. OpenSpec check (fails if any active change has incomplete tasks) |
-| **e2e-tests**      | 1. Checkout code<br>2. Setup Node.js<br>3. Install dependencies<br>4. Install Playwright browsers<br>5. Run Playwright tests (headless Chrome)<br>6. Upload Playwright report (always)                                             |
-| **deploy**         | Deploys to Vercel via `vercel` CLI (only on push to main, after e2e tests pass)                                                                                                                                                    |
+| **e2e-tests**      | 1. Checkout code<br>2. Setup Node.js<br>3. Install dependencies<br>4. Install Playwright browsers<br>5. Run Playwright tests (headless Chrome)<br>6. Upload Playwright report (always)                                                                                                                    |
+| **deploy**         | Deploys to Vercel via `vercel` CLI (only on push to main, after e2e tests pass)                                                                                                                                                                                                                           |
 
 ### Code Coverage (`codecov.yml`)
 

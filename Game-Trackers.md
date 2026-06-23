@@ -213,10 +213,10 @@ The tracker scores each esper's equipped cartridge **0–100%** based on build p
 
 #### Level & Potential
 
-| Field         | Description                                 |
-| ------------- | ------------------------------------------- |
-| **Level**     | Track operator level (1–90).                |
-| **Potential** | Potential unlock stage (P0–P5).             |
+| Field         | Description                     |
+| ------------- | ------------------------------- |
+| **Level**     | Track operator level (1–90).    |
+| **Potential** | Potential unlock stage (P0–P5). |
 
 #### Favorites
 

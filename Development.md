@@ -99,6 +99,17 @@ Playwright is configured in `playwright.config.ts`:
 
 ---
 
+## Git Hooks
+
+[Husky](https://typicode.github.io/husky/) manages the local git hooks:
+
+| Hook         | Runs                                                              | Purpose                                                  |
+| ------------ | ---------------------------------------------------------------- | -------------------------------------------------------- |
+| `pre-commit` | `openspec validate --all`                                        | Rejects a commit if any OpenSpec spec or change is invalid |
+| `pre-push`   | `format:check`, `lint`, `test`, `build`, `test:e2e`              | Gates a push on the full local check suite               |
+
+---
+
 ## CI/CD
 
 All CI/CD pipelines are defined in `.github/workflows/`.

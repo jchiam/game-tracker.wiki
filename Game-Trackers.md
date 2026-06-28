@@ -227,6 +227,8 @@ Each field renders a compact stat chip on the card, colored along a shared rust 
 | **Weapon**       | Select an equipped weapon from those matching the operator's class.   |
 | **Weapon Level** | Weapon enhancement level (1–90).                                      |
 
+The weapon picker lists options sorted by **rarity (highest first), then name (A–Z)**.
+
 #### Preferred Weapons
 
 Define an ordered ranking of ideal weapons for each operator:

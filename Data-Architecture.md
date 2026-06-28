@@ -130,6 +130,36 @@ interface N2EParty {
 }
 ```
 
+#### Arknights: Endfield
+
+**Tracked Operator** — extends the static `AeOperator` definition:
+
+```typescript
+interface AeTrackedOperator extends AeOperator {
+  dbId?: string;
+  isFavorited: boolean;
+  level: number; // 1–90
+  phase: number; // 0–5
+  skillsMaxed: boolean;
+  weaponName: string | null; // display name from ALL_WEAPONS
+  weaponLevel: number; // 1–90
+  weaponPreferences: string[]; // ordered ALL_WEAPONS ids, highest priority first, no duplicates
+}
+```
+
+**Party:**
+
+```typescript
+interface AeParty {
+  id: string;
+  profileId: string;
+  name: string;
+  notes: string | null;
+  members: AePartyMember[]; // operatorId + slotIndex (0–3)
+  createdAt: string;
+}
+```
+
 ### Supabase Database Schema
 
 All tables are defined via SQL migrations in `supabase/migrations/`.
@@ -167,6 +197,16 @@ All tables are defined via SQL migrations in `supabase/migrations/`.
 | `n2e_cartridge_preference_sub_stats`  | `id UUID PK`, `tracked_character_id UUID FK`, `stat TEXT`, `operator_to_next TEXT`, `order_index INT`                                                                                                                                                                                                                                                       | —                                    |
 | `n2e_parties`                         | `id UUID PK`, `profile_id TEXT`, `name TEXT`, `notes TEXT`, `tier TEXT`, `is_favorited BOOL`, `created_at TIMESTAMPTZ`                                                                                                                                                                                                                                      | —                                    |
 | `n2e_party_members`                   | `id UUID PK`, `party_id UUID FK`, `character_id TEXT`, `slot_index INT` (0–3)                                                                                                                                                                                                                                                                               | UNIQUE(`party_id`, `slot_index`)     |
+
+#### AE Tables
+
+| Table                   | Columns                                                                                                                                                                                                              | Constraints                         |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `ae_tracked_operators`  | `id UUID PK`, `profile_id TEXT`, `operator_id TEXT`, `level INT`, `phase INT`, `skills_maxed BOOL`, `weapon_name TEXT`, `weapon_level INT`, `weapon_preferences TEXT[]` (ordered weapon ids), `is_favorited BOOL`    | UNIQUE(`profile_id`, `operator_id`) |
+| `ae_parties`            | `id UUID PK`, `profile_id TEXT`, `name TEXT`, `notes TEXT`, `created_at TIMESTAMPTZ`                                                                                                                                  | —                                   |
+| `ae_party_members`      | `id UUID PK`, `party_id UUID FK`, `operator_id TEXT`, `slot_index INT` (0–3)                                                                                                                                          | UNIQUE(`party_id`, `slot_index`)    |
+
+`weapon_preferences` is stored as an ordered array column (not a child table) so the ranked list saves atomically in a single column update — sidestepping the non-atomic delete-then-reinsert pattern used by the HSR/N2E stat-chain preference tables.
 
 ---
 

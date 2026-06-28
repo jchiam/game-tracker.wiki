@@ -210,12 +210,30 @@ The tracker scores each esper's equipped cartridge **0–100%** based on build p
 
 ### Tracking Features
 
-#### Level & Potential
+#### Investment
 
-| Field         | Description                     |
-| ------------- | ------------------------------- |
-| **Level**     | Track operator level (1–90).    |
-| **Potential** | Potential unlock stage (P0–P5). |
+| Field        | Description                                   |
+| ------------ | --------------------------------------------- |
+| **Level**    | Track operator level (1–90).                  |
+| **Phase**    | Ascension phase (P0–P5).                      |
+| **Skills**   | All-or-nothing flag — all skills maxed (y/n). |
+
+Each field renders a compact stat chip on the card, colored along a shared rust → teal investment gradient.
+
+#### Weapon
+
+| Field            | Description                                                            |
+| ---------------- | --------------------------------------------------------------------- |
+| **Weapon**       | Select an equipped weapon from those matching the operator's class.   |
+| **Weapon Level** | Weapon enhancement level (1–90).                                      |
+
+#### Preferred Weapons
+
+Define an ordered ranking of ideal weapons for each operator:
+
+- **Ranked list** of preferred weapons (first choice = highest priority), reorderable with up/down controls and removable per item.
+- Weapons are referenced by **id**; the picker shows the same name + rarity label as the equip selector.
+- A **match badge** on the card shows where the equipped weapon ranks in the preference list (`#1`, `#2`, … or `Off-build`), colored by rank — first choice reads full teal, lower ranks step toward rust.
 
 #### Favorites
 

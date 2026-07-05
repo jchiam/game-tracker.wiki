@@ -41,7 +41,7 @@ src/
 │   └── arknights-endfield/      # Endfield tracker
 ├── services/          # Supabase CRUD operations per game
 ├── data/              # Static TypeScript data (characters, relics, etc.)
-├── lib/               # Supabase client, ImageKit utilities
+├── lib/               # Supabase client, ImageKit utilities, game registry (games.ts)
 ├── utils/             # Pure utility functions (relic scoring, etc.)
 └── types.ts           # Shared TypeScript interfaces
 ```
@@ -52,7 +52,9 @@ Each game tracker follows the same architectural pattern:
 2. **Service layer** in `src/services/<game>/` — CRUD operations against Supabase.
 3. **Custom hook** in `src/hooks/<game>/` — Manages React state, DB sync, exposes operations. The roster and party hooks delegate their shared lifecycle (load, optimistic add/remove with rollback, debounced saves, search/sort) to the generic `useRoster` and `useParties` base hooks in `src/hooks/`, layering on each game's typed field updaters.
 4. **Page component** in `src/pages/<game>/` — Renders UI, passes data to card components.
-5. **Card components** in `src/pages/<game>/components/` — Character cards, modals, etc.
+5. **Card components** in `src/pages/<game>/components/` — Character cards, modals, etc. The Lineups (parties) tab is a thin per-game config adapter over the shared `PartiesView` module in `src/components/parties/`, which owns the party grid, cards, and editor for every game.
+
+Games are registered once in `src/lib/games.ts` — a single registry entry per game supplies the route, the GameSwitcher dropdown entry, and the selection-page card.
 
 ## Key Features
 

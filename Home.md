@@ -1,6 +1,6 @@
 # Home
 
-**The JonZone Tracker** is a web application for tracking game progress in **Honkai: Star Rail**, **Reverse: 1999**, **Neverness to Everness**, and **Arknights: Endfield**. It provides character roster management, equipment tracking, build optimization, and party planning — all backed by a Supabase PostgreSQL database and authenticated via Google Sign-In.
+**The JonZone Tracker** is a web application for tracking game progress in **Honkai: Star Rail**, **Reverse: 1999**, **Neverness to Everness**, **Arknights: Endfield**, and **Persona 5: The Phantom X**. It provides character roster management, equipment tracking, build optimization, and party planning — all backed by a Supabase PostgreSQL database and authenticated via Google Sign-In.
 
 - **Source:** [github.com/jchiam/game-tracker](https://github.com/jchiam/game-tracker)
 
@@ -12,6 +12,7 @@
 | [Reverse: 1999](https://re1999.bluepoch.com/en/home)   | Bluepoch     | `/reverse-1999`          |
 | [Neverness to Everness](https://n2e.hottastudio.com/)  | Hotta Studio | `/neverness-to-everness` |
 | [Arknights: Endfield](https://endfield.gryphline.com/) | Hypergryph   | `/arknights-endfield`    |
+| [Persona 5: The Phantom X](https://p5x.sega.com/)      | Black Wing Game Studio | `/persona-5-phantom-x` |
 
 ## Tech Stack
 
@@ -38,7 +39,8 @@ src/
 │   ├── honkai-star-rail/        # HSR tracker
 │   ├── reverse-1999/            # R1999 tracker
 │   ├── neverness-to-everness/   # N2E tracker
-│   └── arknights-endfield/      # Endfield tracker
+│   ├── arknights-endfield/      # Endfield tracker
+│   └── persona-5-phantom-x/     # P5X tracker
 ├── services/          # Supabase CRUD operations per game
 ├── data/              # Static TypeScript data (characters, relics, etc.)
 ├── lib/               # Supabase client, ImageKit utilities, game registry (games.ts)

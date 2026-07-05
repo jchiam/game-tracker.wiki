@@ -255,6 +255,45 @@ Define an ordered ranking of ideal weapons for each operator:
 
 ---
 
+## Persona 5: The Phantom X
+
+**Route:** `/persona-5-phantom-x`
+
+### Thief Roster
+
+- Playable Phantom Thieves across 4-star and 5-star rarities.
+- Each Thief has **name**, **codename** (e.g. Panther), **Persona name** (e.g. Carmen), **role** (Prydwen's job taxonomy, e.g. Single-target / Navigator / Virtuoso), and **element** (e.g. Fire / Psychokinesis / Gun).
+- The catalog and Thief portraits are automatically synced from [Prydwen.gg](https://www.prydwen.gg/) via a weekly GitHub Action.
+
+### Tracking Features
+
+#### Investment
+
+| Field         | Description                                 |
+| ------------- | ------------------------------------------- |
+| **Level**     | Track Thief level (1–80).                   |
+| **Awareness** | Duplicate rank (A0–A6), segmented buttons.  |
+
+Each field renders a compact stat chip on the card, colored along the shared investment gradient.
+
+#### Favorites
+
+- Pin Thieves as **favorites** to keep them at the top of the roster list.
+
+#### Search & Sort
+
+- **Fuzzy search** by Thief name, codename, Persona name, role, or element.
+- **Sort** roster alphabetically or by level.
+
+#### Party Management
+
+- **Create, edit, and delete** named parties.
+- Each party holds up to **4 Thieves** with assigned slot positions.
+- Parties support custom **names**, **notes**, **tier** ratings, and a **favorite** toggle.
+- Parties are stored per user profile in the database.
+
+---
+
 ## Shared Features
 
 ### Authentication Gate

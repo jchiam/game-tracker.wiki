@@ -285,10 +285,19 @@ Each field renders a compact stat chip on the card, colored along the shared inv
 - **Fuzzy search** by Thief name, codename, Persona name, role, or element.
 - **Sort** roster alphabetically or by level.
 
+#### Persona Catalog
+
+- ~149 equippable Personas from the game's roster (auto-synced from Prydwen).
+- Each Persona has **name**, **rarity**, **role**, **element**, and portrait.
+- Personas are Wonder's equipment — assigned to party slots, not individually tracked.
+
 #### Party Management
 
 - **Create, edit, and delete** named parties.
-- Each party holds up to **4 Thieves** with assigned slot positions.
+- Each party uses a **7-slot model** with two grouped panels:
+  - **Wonder's Team** (4 slots): Wonder (fixed, always present) + 3 Persona equipment slots.
+  - **Phantom Thieves** (3 slots): 3 recruitable Phantom Thieves from the user's tracked roster.
+- The party editor renders slot groups as labeled panels with distinct accent colors.
 - Parties support custom **names**, **notes**, **tier** ratings, and a **favorite** toggle.
 - Parties are stored per user profile in the database.
 

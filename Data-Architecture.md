@@ -160,6 +160,21 @@ interface AeParty {
 }
 ```
 
+#### Persona 5: The Phantom X
+
+**Tracked Thief** — extends the static `P5xThief` definition:
+
+```typescript
+interface P5xTrackedThief extends P5xThief {
+  dbId?: string;
+  isFavorited: boolean;
+  level: number; // 1–80
+  awareness: number; // 0–6 (A0–A6 duplicate ranks)
+}
+```
+
+**Party:** Uses the shared `Party` / `PartyMember` interfaces. Members have `member_type` (`'thief'` or `'persona'`) and `slot_index` 1–6 (slots 1–3 = personas, 4–6 = thieves). Wonder is implicit (never stored).
+
 ### Supabase Database Schema
 
 All tables are defined via SQL migrations in `supabase/migrations/`.
@@ -207,6 +222,16 @@ All tables are defined via SQL migrations in `supabase/migrations/`.
 | `ae_party_members`      | `id UUID PK`, `party_id UUID FK`, `operator_id TEXT`, `slot_index INT` (0–3)                                                                                                                                          | UNIQUE(`party_id`, `slot_index`)    |
 
 `weapon_preferences` is stored as an ordered array column (not a child table) so the ranked list saves atomically in a single column update — sidestepping the non-atomic delete-then-reinsert pattern used by the HSR/N2E stat-chain preference tables.
+
+#### P5X Tables
+
+| Table                   | Columns                                                                                                                         | Constraints                       |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| `p5x_tracked_thieves`   | `id UUID PK`, `profile_id TEXT`, `thief_id TEXT`, `level INT`, `awareness INT`, `is_favorited BOOL`, `created_at TIMESTAMPTZ`   | UNIQUE(`profile_id`, `thief_id`)  |
+| `p5x_parties`           | `id UUID PK`, `profile_id TEXT`, `name TEXT`, `notes TEXT`, `tier TEXT`, `is_favorited BOOL`, `created_at TIMESTAMPTZ`           | —                                 |
+| `p5x_party_members`     | `id UUID PK`, `party_id UUID FK`, `entity_id TEXT`, `slot_index INT` (1–6), `member_type TEXT` (`'thief'`/`'persona'`)          | UNIQUE(`party_id`, `slot_index`)  |
+
+P5X parties use a 7-slot model: Wonder (implicit, slot 0, never stored) + 3 persona slots (1–3) + 3 thief slots (4–6). The `member_type` column discriminates which catalog (`ALL_PERSONAS` vs tracked thieves) the `entity_id` references.
 
 ---
 

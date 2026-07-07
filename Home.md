@@ -65,7 +65,7 @@ Games are registered once in `src/lib/games.ts` — a single registry entry per 
 - **Row Level Security** — Supabase RLS ensures users can only access their own data.
 - **Automated data updates** — Weekly GitHub Actions pull latest character rosters from community data sources.
 - **Build scoring** — HSR tracker scores relic builds and N2E tracker scores cartridge builds against user-defined preferences (0–100%).
-- **Party management** — Create and name parties of up to 4 characters.
+- **Party management** — Create and name parties of up to 4 characters (P5X uses a 7-slot model: Wonder + 3 personas + 3 phantom thieves).
 
 ## Wiki Pages
 

@@ -276,6 +276,64 @@ Define an ordered ranking of ideal weapons for each operator:
 
 Each field renders a compact stat chip on the card, colored along the shared investment gradient.
 
+#### Skill Progress
+
+| Field              | Description                                                                 |
+| ------------------ | --------------------------------------------------------------------------- |
+| **Skills Leveled** | Boolean — all skills brought up to the level-8 incense cap.                 |
+| **Rose Maxed**     | Boolean — skills pushed past the rose gate from Lv8 to Lv10 max.           |
+
+The two fields are coupled: enabling Rose implies Leveled; clearing Leveled clears Rose. A derived **rose-gated** state (`skillsLeveled && !roseMaxed`) is shown as a 🌹 badge on the card. A dedicated **🌹 Gated** filter chip in the roster toolbar narrows the view to only rose-gated Thieves.
+
+#### Mindscape
+
+| Field               | Description                                               |
+| ------------------- | --------------------------------------------------------- |
+| **Mindscape Maxed** | Boolean — entire Mindscape node tree is fully unlocked.   |
+
+Shown as a "MS ✓" chip when maxed.
+
+#### Weapon
+
+| Field            | Description                                                 |
+| ---------------- | ----------------------------------------------------------- |
+| **Weapon Rarity**| Nullable (2★–5★); null = not tracking weapon investment.    |
+| **Weapon Level** | Enhancement level (1–80).                                   |
+| **Weapon Forge** | Forge upgrade tier (F0–F6, dupe-based).                     |
+
+Summary chip: `⚔ 5★ F4` colored by forge investment gradient.
+
+#### Revelation Cards
+
+Full per-slot gear tracking across **5 slots** (analogous to HSR relics):
+
+| Slot  | Main Stat                                                    |
+| ----- | ------------------------------------------------------------ |
+| Sun   | Fixed (Flat HP).                                             |
+| Moon  | Variable (ATK%, DEF%, HP%, HP Recovery%, DMG Multiplier%).   |
+| Star  | Variable (ATK%, DEF%, HP%, Crit Rate%, Crit Multiplier%, Ailment Accuracy%). |
+| Sky   | Variable (ATK%, DEF%, HP%, Speed, SP Recovery%).             |
+| Space | Fixed (Flat ATK & Flat DEF).                                 |
+
+Each card records:
+
+- **Heavens set** (Sun/Moon/Star/Sky) or **Space set** it belongs to.
+- **Main stat** type (fixed for Sun and Space, variable for Moon/Star/Sky).
+- Up to **4 sub-stats**, each with a stat type and numeric value (stored as JSONB).
+
+Summary chip shows dominant Heavens set with piece count (e.g. "Strife 4pc + Meditation").
+
+#### Build Preferences (Revelations)
+
+Define your ideal revelation build for each Thief via a modal dialog:
+
+- **Preferred Heavens set** and **preferred Space set** dropdowns.
+- **Main stat preferences** per variable slot (Moon/Star/Sky), with ordered priority chains.
+- **Substat preferences** with ordered priority list from 13 available substats.
+- **Operators** between preferences: `>` (strictly greater), `>=` (equal or next), `OR` (equally preferred).
+
+The Revelation Editor Modal follows the canonical build-preference layout (matching HSR relics and N2E cartridges): two tabs — **Equip Cards** and **Build Preferences**.
+
 #### Favorites
 
 - Pin Thieves as **favorites** to keep them at the top of the roster list.

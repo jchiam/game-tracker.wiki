@@ -297,7 +297,7 @@ Shown as a "MS ✓" chip when maxed.
 
 | Field            | Description                                                 |
 | ---------------- | ----------------------------------------------------------- |
-| **Weapon Rarity**| Nullable (2★–5★); null = not tracking weapon investment.    |
+| **Weapon Rarity**| Required (2★–5★); defaults to 2★ (every Thief has a 2★ weapon for free). |
 | **Weapon Level** | Enhancement level (1–80).                                   |
 | **Weapon Forge** | Forge upgrade tier (F0–F6, dupe-based).                     |
 
@@ -334,6 +334,16 @@ Define your ideal revelation build for each Thief via a modal dialog:
 
 The Revelation Editor Modal follows the canonical build-preference layout (matching HSR relics and N2E cartridges): two tabs — **Equip Cards** and **Build Preferences**.
 
+#### Revelation Scoring
+
+The tracker scores each Thief's equipped revelation cards **0–100%** based on build preferences:
+
+- **Set contribution:** 35% — graded Heavens-set match (up to 4 pieces) + gated Space-set match.
+- **Main stat contribution:** 30% — per-slot main match averaged over all five slots (Sun/Space fixed mains always match; an empty preference chain is treated as don't-care).
+- **Sub-stat contribution:** 35% — per-slot sub match normalized against the **best legal card** (the achievable substat pool, excluding the slot's occupied main stat, top 4 distinct).
+- Grade badges: S / A / B / C / D via the shared score badge.
+- Thieves can be **sorted by revelation score** to surface who needs improvement.
+
 #### Favorites
 
 - Pin Thieves as **favorites** to keep them at the top of the roster list.
@@ -342,6 +352,7 @@ The Revelation Editor Modal follows the canonical build-preference layout (match
 
 - **Fuzzy search** by Thief name, codename, Persona name, role, or element.
 - **Sort** roster alphabetically or by level.
+- A **weak-weapon filter chip** in the roster toolbar narrows the view to Thieves whose equipped weapon rarity is below 5★.
 
 #### Persona Catalog
 
@@ -352,9 +363,9 @@ The Revelation Editor Modal follows the canonical build-preference layout (match
 #### Party Management
 
 - **Create, edit, and delete** named parties.
-- Each party uses a **7-slot model** with two grouped panels:
+- Each party uses an **8-slot model** with two grouped panels:
   - **Wonder's Team** (4 slots): Wonder (fixed, always present) + 3 Persona equipment slots.
-  - **Phantom Thieves** (3 slots): 3 recruitable Phantom Thieves from the user's tracked roster.
+  - **Phantom Thieves** (4 slots): 3 active Phantom Thieves + 1 **Navigator** (an off-field support Thief, `role = 'Navigator'`, restricted to its own slot). Both draw from the user's tracked roster.
 - The party editor renders slot groups as labeled panels with distinct accent colors.
 - Parties support custom **names**, **notes**, **tier** ratings, and a **favorite** toggle.
 - Parties are stored per user profile in the database.

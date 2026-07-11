@@ -173,7 +173,7 @@ interface P5xTrackedThief extends P5xThief {
   skillsLeveled: boolean; // skills at Lv8 incense cap
   roseMaxed: boolean; // skills past rose gate to Lv10
   mindscapeMaxed: boolean; // full Mindscape tree unlocked
-  weaponRarity: number | null; // 2–5 (null = not tracking)
+  weaponRarity: number; // 2–5 (required, defaults to 2)
   weaponLevel: number; // 1–80
   weaponForge: number; // 0–6
   revelations: {
@@ -212,7 +212,7 @@ interface P5xRevelationPreferences {
 }
 ```
 
-**Party:** Uses the shared `Party` / `PartyMember` interfaces. Members have `member_type` (`'thief'` or `'persona'`) and `slot_index` 1–6 (slots 1–3 = personas, 4–6 = thieves). Wonder is implicit (never stored).
+**Party:** Uses the shared `Party` / `PartyMember` interfaces. Members have `member_type` (`'thief'`, `'persona'`, or `'navigator'`) and `slot_index` 1–7 (slots 1–3 = personas, 4–6 = active thieves, 7 = navigator). Wonder is implicit (never stored).
 
 ### Supabase Database Schema
 
@@ -266,13 +266,13 @@ All tables are defined via SQL migrations in `supabase/migrations/`.
 
 | Table                          | Columns                                                                                                                                                                                                                                        | Constraints                              |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| `p5x_tracked_thieves`          | `id UUID PK`, `profile_id TEXT`, `thief_id TEXT`, `level INT`, `awareness INT`, `skills_leveled BOOL`, `rose_maxed BOOL`, `mindscape_maxed BOOL`, `weapon_rarity INT`, `weapon_level INT`, `weapon_forge INT`, `is_favorited BOOL`, `created_at TIMESTAMPTZ` | UNIQUE(`profile_id`, `thief_id`), CHECK(`NOT (rose_maxed AND NOT skills_leveled)`) |
+| `p5x_tracked_thieves`          | `id UUID PK`, `profile_id TEXT`, `thief_id TEXT`, `level INT`, `awareness INT`, `skills_leveled BOOL`, `rose_maxed BOOL`, `mindscape_maxed BOOL`, `weapon_rarity INT NOT NULL DEFAULT 2`, `weapon_level INT`, `weapon_forge INT`, `is_favorited BOOL`, `created_at TIMESTAMPTZ` | UNIQUE(`profile_id`, `thief_id`), CHECK(`NOT (rose_maxed AND NOT skills_leveled)`), CHECK(`weapon_rarity BETWEEN 2 AND 5`) |
 | `p5x_revelation_cards`         | `id UUID PK`, `thief_row_id UUID FK`, `slot TEXT`, `set_id TEXT`, `main_stat TEXT`, `sub_stats JSONB`                                                                                                                                          | UNIQUE(`thief_row_id`, `slot`), CHECK(`slot IN ('sun','moon','star','sky','space')`) |
 | `p5x_revelation_preferences`   | `id UUID PK`, `thief_row_id UUID FK`, `category TEXT`, `stat TEXT`, `operator TEXT`, `order_index INT`                                                                                                                                          | CHECK(`category IN ('heavens_set','space_set','moon_main','star_main','sky_main','sub_stats')`) |
 | `p5x_parties`                  | `id UUID PK`, `profile_id TEXT`, `name TEXT`, `notes TEXT`, `tier TEXT`, `is_favorited BOOL`, `created_at TIMESTAMPTZ`                                                                                                                          | —                                        |
-| `p5x_party_members`            | `id UUID PK`, `party_id UUID FK`, `entity_id TEXT`, `slot_index INT` (1–6), `member_type TEXT` (`'thief'`/`'persona'`)                                                                                                                          | UNIQUE(`party_id`, `slot_index`)         |
+| `p5x_party_members`            | `id UUID PK`, `party_id UUID FK`, `entity_id TEXT`, `slot_index INT` (1–7), `member_type TEXT` (`'thief'`/`'persona'`/`'navigator'`)                                                                                                            | UNIQUE(`party_id`, `slot_index`)         |
 
-P5X parties use a 7-slot model: Wonder (implicit, slot 0, never stored) + 3 persona slots (1–3) + 3 thief slots (4–6). The `member_type` column discriminates which catalog (`ALL_PERSONAS` vs tracked thieves) the `entity_id` references.
+P5X parties use an 8-slot model: Wonder (implicit, slot 0, never stored) + 3 persona slots (1–3) + 3 active thief slots (4–6) + 1 navigator slot (7). The `member_type` column discriminates which catalog (`ALL_PERSONAS` vs tracked thieves) the `entity_id` references; `'navigator'` rows reference the `role = 'Navigator'` subset of the thief roster.
 
 `p5x_revelation_cards` stores equipped cards with substats as JSONB (array of `{type, value}`) rather than a separate join table — simpler upsert with no query-independent-substat use case. `p5x_revelation_preferences` follows the same `savePreferenceRows` pattern as HSR build preferences and N2E cartridge preferences (category + stat + operator + order_index rows).
 

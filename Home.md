@@ -64,8 +64,8 @@ Games are registered once in `src/lib/games.ts` — a single registry entry per 
 - **Debounced saves** — Changes are batched and saved after 1 second of inactivity, reducing database writes.
 - **Row Level Security** — Supabase RLS ensures users can only access their own data.
 - **Automated data updates** — Weekly GitHub Actions pull latest character rosters from community data sources.
-- **Build scoring** — HSR tracker scores relic builds and N2E tracker scores cartridge builds against user-defined preferences (0–100%).
-- **Party management** — Create and name parties of up to 4 characters (P5X uses a 7-slot model: Wonder + 3 personas + 3 phantom thieves).
+- **Build scoring** — HSR (relics), N2E (cartridges), and P5X (revelation cards) trackers score equipped gear against user-defined preferences (0–100%), measured against the best legal item the game rules allow.
+- **Party management** — Create and name parties of up to 4 characters (P5X uses an 8-slot model: Wonder + 3 personas + 3 phantom thieves + 1 navigator).
 
 ## Wiki Pages
 

@@ -168,6 +168,8 @@ The tracker automatically scores each character's equipped relics **0–100%** b
 | **Sub Stats**    | Up to 4 sub stats from 11 possible types.                     |
 | **Level**        | Enhancement level (0–20); sub stats unlock at +5/+10/+15/+20. |
 
+> **Main/sub independence:** N2E cartridge main and sub stats roll independently — the same stat may appear as both the main stat and a sub stat on one cartridge (e.g. `Cycle Intensity` main + `Cycle Intensity` sub). This differs from HSR relics and P5X revelations, where a piece's main stat is excluded from its own sub-stat pool. The cartridge scorer therefore keeps the main stat in the achievable sub pool. Sub-stat rows still cannot repeat each other.
+
 Cartridge editing uses a modal dialog with two tabs (matching the HSR relic editor pattern):
 
 - **Equip Cartridge** — set rarity, main stat, sub stats, level.

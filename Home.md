@@ -19,7 +19,7 @@
 | Layer          | Technology                      |
 | -------------- | ------------------------------- |
 | Frontend       | React 19 + TypeScript           |
-| Routing        | React Router v7                 |
+| Routing        | React Router v8                 |
 | Styling        | Custom CSS (dark theme)         |
 | Database       | Supabase (PostgreSQL)           |
 | Authentication | Supabase Auth (Google OAuth)    |

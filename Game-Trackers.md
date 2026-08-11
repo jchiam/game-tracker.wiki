@@ -12,7 +12,7 @@ This page details the features of each game tracker available in The JonZone Tra
 
 - **80+ playable characters** from the game, including 5-star and 4-star rarities.
 - Each character has **name**, **element** (Physical / Fire / Ice / Lightning / Wind / Quantum / Imaginary), and **Path** (Destruction / Hunt / Erudition / Harmony / Nihility / Preservation / Abundance / Remembrance / Elation).
-- Characters are automatically synced from the [StarRailRes](https://github.com/Mar-7th/StarRailRes) community repository via a weekly GitHub Action.
+- Characters and light cones are automatically synced from the [StarRailRes](https://github.com/Mar-7th/StarRailRes) community repository via a weekly GitHub Action.
 
 ### Tracking Features
 
@@ -41,6 +41,14 @@ Each relic records:
 - **Relic set** it belongs to.
 - **Main stat** type.
 - Up to **4 sub-stats**, each with a stat type and value.
+
+#### Light Cone (Equipment)
+
+| Field                | Description                                                                              |
+| -------------------- | ---------------------------------------------------------------------------------------- |
+| **Light Cone**       | Select equipped light cone from ~165 available options, filtered to the character's Path (equipping is path-locked in game). |
+| **Light Cone Level** | Light cone level (1–80).                                                                 |
+| **Superimposition**  | Superimposition rank (S1–S5).                                                            |
 
 #### Build Preferences
 
@@ -158,7 +166,17 @@ The tracker automatically scores each character's equipped relics **0–100%** b
 | **Arc Level** | Arc enhancement level (1–80).                  |
 | **Arc Tier**  | Tier upgrade stage (T1–T5).                    |
 
-#### Cartridge (Console Equipment)
+#### Console
+
+The **Console** is the esper's equipment housing — it holds the cartridge and modules. On the card, the cartridge, modules, and target-build sections are grouped under a labeled **Console** section after the Arc.
+
+##### Modules
+
+| Field       | Description                                                          |
+| ----------- | -------------------------------------------------------------------- |
+| **Modules** | Done/not-done flag — modules configured for this esper (✓/✗ chip). |
+
+##### Cartridge
 
 | Field            | Description                                                   |
 | ---------------- | ------------------------------------------------------------- |
@@ -280,20 +298,19 @@ Each field renders a compact stat chip on the card, colored along the shared inv
 
 #### Skill Progress
 
-| Field              | Description                                                                 |
-| ------------------ | --------------------------------------------------------------------------- |
-| **Skills Leveled** | Boolean — all skills brought up to the level-8 incense cap.                 |
-| **Rose Maxed**     | Boolean — skills pushed past the rose gate from Lv8 to Lv10 max.           |
+| Field              | Description                                                                                          |
+| ------------------ | ---------------------------------------------------------------------------------------------------- |
+| **Skill Progress** | Ordered progression 0–2: `0` not started, `1` all skills at the Lv8 incense cap, `2` Rose Lv10 max. |
 
-The two fields are coupled: enabling Rose implies Leveled; clearing Leveled clears Rose. A derived **rose-gated** state (`skillsLeveled && !roseMaxed`) is shown as a 🌹 badge on the card. A dedicated **🌹 Gated** filter chip in the roster toolbar narrows the view to only rose-gated Thieves.
+Edited via a two-option segmented row (**Lv8** / **Rose Lv10**). Stage 2 gates behind stage 1 by construction — the ordered value makes invalid combinations unrepresentable (previously two coupled booleans). Stage 1 is the **rose-gated** state, shown as a 🌹 badge on the card; stage 2 shows "Skills ✓". A dedicated **🌹 Gated** filter chip in the roster toolbar narrows the view to only rose-gated Thieves.
 
 #### Mindscape
 
-| Field               | Description                                               |
-| ------------------- | --------------------------------------------------------- |
-| **Mindscape Maxed** | Boolean — entire Mindscape node tree is fully unlocked.   |
+| Field         | Description                                                                                                    |
+| ------------- | -------------------------------------------------------------------------------------------------------------- |
+| **Mindscape** | Ordered progression 0–2: `0` not started, `1` Outer half maxed, `2` Inner maxed (= whole tree; Inner gates behind Outer). |
 
-Shown as a "MS ✓" chip when maxed.
+Edited via a two-option segmented row (**Outer** / **Inner**), identical in shape to Skill Progress.
 
 #### Weapon
 

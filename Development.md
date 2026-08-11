@@ -92,8 +92,8 @@ E2E test specs are in the `tests/` directory:
 Playwright is configured in `playwright.config.ts`:
 
 - Base URL: `http://127.0.0.1:5173`
-- Browser: Desktop Chrome
-- Retries: 2 on CI, 0 locally
+- Browsers: Chromium, Firefox, WebKit (Desktop projects)
+- Retries: 2 on CI, 1 locally (absorbs Firefox flake)
 - Screenshots on failure
 - Trace on first retry
 
@@ -134,7 +134,7 @@ Triggered on **push and pull requests** to **main**. Runs Vitest with coverage a
 
 | Workflow                | Schedule                  | Purpose                                                                                                                                                                               |
 | ----------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `update-hsr-data.yml`   | Weekly (Sunday 00:00 UTC) | Pulls latest HSR character data from StarRailRes, downloads images, regenerates static data files                                                                                     |
+| `update-hsr-data.yml`   | Weekly (Sunday 00:00 UTC) | Pulls latest HSR character, relic set, and light cone data from StarRailRes, downloads images, uploads to ImageKit, regenerates static data files                                     |
 | `update-r1999-data.yml` | Weekly (Sunday 00:00 UTC) | Pulls latest R1999 arcanist and psychube data from multiple sources (kornblume, Fandom Wiki, CN ArcanistMap), uploads images to ImageKit, regenerates static data files               |
 | `update-n2e-data.yml`   | Weekly (Sunday 00:00 UTC) | Pulls latest N2E esper, arc, and cartridge stat data from everness.info GraphQL API, downloads images from NTE_Assets GitHub repo, uploads to ImageKit, regenerates static data files |
 | `update-ae-data.yml`    | Weekly (Sunday 00:00 UTC) | Pulls latest AE operator data from Prydwen.gg, downloads portraits, uploads to ImageKit, regenerates static data files                                                                |

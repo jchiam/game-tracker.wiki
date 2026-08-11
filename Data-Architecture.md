@@ -100,6 +100,7 @@ interface N2ETrackedCharacter extends N2ECharacter {
   isFavorited: boolean;
   level: number; // 1–90
   awakening: boolean[]; // 6 individual toggle slots
+  modulesConfigured: boolean; // Console modules done/not-done flag
   arcId: string | null; // equipped arc ID from catalog
   arcLevel: number;
   arcTier: number; // 1–5 (T1–T5)
@@ -170,9 +171,8 @@ interface P5xTrackedThief extends P5xThief {
   isFavorited: boolean;
   level: number; // 1–80
   awareness: number; // 0–6 (A0–A6 duplicate ranks)
-  skillsLeveled: boolean; // skills at Lv8 incense cap
-  roseMaxed: boolean; // skills past rose gate to Lv10
-  mindscapeMaxed: boolean; // full Mindscape tree unlocked
+  skillProgress: number; // 0 not started, 1 skills at the Lv8 incense cap, 2 rose-maxed past the gate to Lv10
+  mindscapeProgress: number; // 0 not started, 1 Outer half maxed, 2 Inner maxed (Inner gates behind Outer)
   weaponRarity: number; // 2–5 (required, defaults to 2)
   weaponLevel: number; // 1–80
   weaponForge: number; // 0–6
@@ -228,7 +228,7 @@ All tables are defined via SQL migrations in `supabase/migrations/`.
 
 | Table                             | Columns                                                                                                                               | Constraints                            |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `hsr_tracked_characters`          | `id UUID PK`, `profile_id TEXT`, `character_id TEXT`, `level INT`, `traces_attained BOOL`, `is_favorited BOOL`, `build_comments TEXT` | UNIQUE(`profile_id`, `character_id`)   |
+| `hsr_tracked_characters`          | `id UUID PK`, `profile_id TEXT`, `character_id TEXT`, `level INT`, `traces_attained BOOL`, `is_favorited BOOL`, `build_comments TEXT`, `light_cone_id TEXT`, `light_cone_level INT`, `light_cone_superimposition INT` | UNIQUE(`profile_id`, `character_id`)   |
 | `hsr_equipped_relics`             | `id UUID PK`, `tracked_character_id UUID FK`, `slot TEXT`, `set_id TEXT`, `main_stat TEXT`                                            | UNIQUE(`tracked_character_id`, `slot`) |
 | `hsr_relic_substats`              | `id UUID PK`, `relic_id UUID FK`, `stat_type TEXT`, `stat_value TEXT`                                                                 | —                                      |
 | `hsr_build_preference_main_stats` | `id UUID PK`, `tracked_character_id UUID FK`, `slot TEXT`, `stat TEXT`, `operator_to_next TEXT`, `order_index INT`                    | —                                      |
@@ -246,7 +246,7 @@ All tables are defined via SQL migrations in `supabase/migrations/`.
 
 | Table                                 | Columns                                                                                                                                                                                                                                                                                                                                                     | Constraints                          |
 | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `n2e_tracked_characters`              | `id UUID PK`, `profile_id TEXT`, `character_id TEXT`, `level INT`, `awakening_slots BOOL[6]`, `arc_id TEXT`, `arc_level INT`, `arc_tier INT`, `cartridge_id TEXT`, `cartridge_rarity TEXT`, `cartridge_level INT`, `cartridge_main_stat TEXT`, `cartridge_sub_stats TEXT[]`, `cartridge_comments TEXT`, `cartridge_preference_id TEXT`, `is_favorited BOOL` | UNIQUE(`profile_id`, `character_id`) |
+| `n2e_tracked_characters`              | `id UUID PK`, `profile_id TEXT`, `character_id TEXT`, `level INT`, `awakening_slots BOOL[6]`, `modules_configured BOOL`, `arc_id TEXT`, `arc_level INT`, `arc_tier INT`, `cartridge_id TEXT`, `cartridge_rarity TEXT`, `cartridge_level INT`, `cartridge_main_stat TEXT`, `cartridge_sub_stats TEXT[]`, `cartridge_comments TEXT`, `cartridge_preference_id TEXT`, `is_favorited BOOL` | UNIQUE(`profile_id`, `character_id`) |
 | `n2e_cartridge_preference_main_stats` | `id UUID PK`, `tracked_character_id UUID FK`, `stat TEXT`, `operator_to_next TEXT`, `order_index INT`                                                                                                                                                                                                                                                       | —                                    |
 | `n2e_cartridge_preference_sub_stats`  | `id UUID PK`, `tracked_character_id UUID FK`, `stat TEXT`, `operator_to_next TEXT`, `order_index INT`                                                                                                                                                                                                                                                       | —                                    |
 | `n2e_parties`                         | `id UUID PK`, `profile_id TEXT`, `name TEXT`, `notes TEXT`, `tier TEXT`, `is_favorited BOOL`, `created_at TIMESTAMPTZ`                                                                                                                                                                                                                                      | —                                    |
@@ -266,7 +266,7 @@ All tables are defined via SQL migrations in `supabase/migrations/`.
 
 | Table                          | Columns                                                                                                                                                                                                                                        | Constraints                              |
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| `p5x_tracked_thieves`          | `id UUID PK`, `profile_id TEXT`, `thief_id TEXT`, `level INT`, `awareness INT`, `skills_leveled BOOL`, `rose_maxed BOOL`, `mindscape_maxed BOOL`, `weapon_rarity INT NOT NULL DEFAULT 2`, `weapon_level INT`, `weapon_forge INT`, `is_favorited BOOL`, `created_at TIMESTAMPTZ` | UNIQUE(`profile_id`, `thief_id`), CHECK(`NOT (rose_maxed AND NOT skills_leveled)`), CHECK(`weapon_rarity BETWEEN 2 AND 5`) |
+| `p5x_tracked_thieves`          | `id UUID PK`, `profile_id TEXT`, `thief_id TEXT`, `level INT`, `awareness INT`, `skill_progress SMALLINT`, `mindscape_progress SMALLINT`, `weapon_rarity INT NOT NULL DEFAULT 2`, `weapon_level INT`, `weapon_forge INT`, `is_favorited BOOL`, `created_at TIMESTAMPTZ` | UNIQUE(`profile_id`, `thief_id`), CHECK(`skill_progress BETWEEN 0 AND 2`), CHECK(`mindscape_progress BETWEEN 0 AND 2`), CHECK(`weapon_rarity BETWEEN 2 AND 5`) |
 | `p5x_revelation_cards`         | `id UUID PK`, `thief_row_id UUID FK`, `slot TEXT`, `set_id TEXT`, `main_stat TEXT`, `sub_stats JSONB`                                                                                                                                          | UNIQUE(`thief_row_id`, `slot`), CHECK(`slot IN ('sun','moon','star','sky','space')`) |
 | `p5x_revelation_preferences`   | `id UUID PK`, `thief_row_id UUID FK`, `category TEXT`, `stat TEXT`, `operator TEXT`, `order_index INT`                                                                                                                                          | CHECK(`category IN ('heavens_set','space_set','moon_main','star_main','sky_main','sub_stats')`) |
 | `p5x_parties`                  | `id UUID PK`, `profile_id TEXT`, `name TEXT`, `notes TEXT`, `tier TEXT`, `is_favorited BOOL`, `created_at TIMESTAMPTZ`                                                                                                                          | —                                        |

@@ -1,18 +1,22 @@
 # Home
 
-**The JonZone Tracker** is a web application for tracking game progress in **Honkai: Star Rail**, **Reverse: 1999**, **Neverness to Everness**, **Arknights: Endfield**, and **Persona 5: The Phantom X**. It provides character roster management, equipment tracking, build optimization, and party planning — all backed by a Supabase PostgreSQL database and authenticated via Google Sign-In.
+**The JonZone Tracker** is a web application for tracking game progress in **Honkai: Star Rail**, **Zenless Zone Zero**, **Reverse: 1999**, **Persona 5: The Phantom X**, **Arknights: Endfield**, and **Neverness to Everness**, plus a **Digimon Virtual Pets** collection tracker. It provides character roster management, equipment tracking, build optimization, party planning, and physical-collection completion — all backed by a Supabase PostgreSQL database and authenticated via Google Sign-In.
 
 - **Source:** [github.com/jchiam/game-tracker](https://github.com/jchiam/game-tracker)
 
 ## Supported Games
 
-| Game                                                   | Developer    | Tracker Route            |
-| ------------------------------------------------------ | ------------ | ------------------------ |
-| [Honkai: Star Rail](https://hsr.hoyoverse.com/)        | HoYoverse    | `/honkai-star-rail`      |
-| [Reverse: 1999](https://re1999.bluepoch.com/en/home)   | Bluepoch     | `/reverse-1999`          |
-| [Neverness to Everness](https://n2e.hottastudio.com/)  | Hotta Studio | `/neverness-to-everness` |
-| [Arknights: Endfield](https://endfield.gryphline.com/) | Hypergryph   | `/arknights-endfield`    |
-| [Persona 5: The Phantom X](https://p5x.sega.com/)      | Black Wing Game Studio | `/persona-5-phantom-x` |
+Trackers come in two **modalities**: _roster_ trackers follow a live-service gacha roster (tracked characters, builds, lineups), and _collection_ trackers follow physical collectibles with ownership state and a completion view. The home page and the game switcher group trackers by modality, in the order below.
+
+| Game                                                   | Developer              | Modality   | Tracker Route            |
+| ------------------------------------------------------ | ---------------------- | ---------- | ------------------------ |
+| [Honkai: Star Rail](https://hsr.hoyoverse.com/)        | HoYoverse              | Roster     | `/honkai-star-rail`      |
+| [Zenless Zone Zero](https://zenless.hoyoverse.com/)    | HoYoverse              | Roster     | `/zenless-zone-zero`     |
+| [Reverse: 1999](https://re1999.bluepoch.com/en/home)   | Bluepoch               | Roster     | `/reverse-1999`          |
+| [Persona 5: The Phantom X](https://p5x.sega.com/)      | Black Wing Game Studio | Roster     | `/persona-5-phantom-x`   |
+| [Arknights: Endfield](https://endfield.gryphline.com/) | Hypergryph             | Roster     | `/arknights-endfield`    |
+| [Neverness to Everness](https://n2e.hottastudio.com/)  | Hotta Studio           | Roster     | `/neverness-to-everness` |
+| [Digimon Virtual Pets](https://digimon.net/)           | Bandai                 | Collection | `/digimon`               |
 
 ## Tech Stack
 
@@ -32,19 +36,21 @@
 
 ```
 src/
-├── components/        # Shared UI components (Navbar, GameSwitcher, etc.)
-├── hooks/             # Shared base hooks (useRoster, useParties, usePendingSaves) + per-game hooks
+├── components/        # Shared UI components (Navbar, GameSwitcher, RosterPageLayout, LoadingState, ErrorState, etc.)
+├── hooks/             # Shared base hooks (useRoster, useParties, useRosterView, usePendingSaves) + per-game hooks
 ├── pages/
 │   ├── SelectionPage.tsx
 │   ├── honkai-star-rail/        # HSR tracker
-│   ├── reverse-1999/            # R1999 tracker
-│   ├── neverness-to-everness/   # N2E tracker
+│   ├── zenless-zone-zero/       # ZZZ tracker
+│   ├── reverse1999/             # R1999 tracker
+│   ├── persona-5-phantom-x/     # P5X tracker
 │   ├── arknights-endfield/      # Endfield tracker
-│   └── persona-5-phantom-x/     # P5X tracker
-├── services/          # Supabase CRUD operations per game
-├── data/              # Static TypeScript data (characters, relics, etc.)
-├── lib/               # Supabase client, ImageKit utilities, game registry (games.ts)
-├── utils/             # Pure utility functions (relic scoring, etc.)
+│   ├── neverness-to-everness/   # N2E tracker
+│   └── digimon/                 # Digimon Virtual Pets collection tracker
+├── services/          # Supabase CRUD operations per game (config adapters over rosterPersistence.ts)
+├── data/              # Static TypeScript data (characters, relics, products, etc.)
+├── lib/               # Supabase client, ImageKit utilities, game registry (games.ts), modality registry (modalities.ts)
+├── utils/             # Pure utility functions (relic / disc / cartridge / revelation scoring, etc.)
 └── types.ts           # Shared TypeScript interfaces
 ```
 
@@ -53,10 +59,10 @@ Each game tracker follows the same architectural pattern:
 1. **Static data** in `src/data/<game>/` — character rosters, relic sets, etc.
 2. **Service layer** in `src/services/<game>/` — CRUD operations against Supabase.
 3. **Custom hook** in `src/hooks/<game>/` — Manages React state, DB sync, exposes operations. The roster and party hooks delegate their shared lifecycle (load, optimistic add/remove with rollback, debounced saves, search/sort) to the generic `useRoster` and `useParties` base hooks in `src/hooks/`, layering on each game's typed field updaters.
-4. **Page component** in `src/pages/<game>/` — Renders UI, passes data to card components.
-5. **Card components** in `src/pages/<game>/components/` — Character cards, modals, etc. The Lineups (parties) tab is a thin per-game config adapter over the shared `PartiesView` module in `src/components/parties/`, which owns the party grid, cards, and editor for every game.
+4. **Page component** in `src/pages/<game>/` — Renders UI, passes data to card components. View state (Roster ⇄ second-view switch, search, sort, filter chips, add-modal, the filtered roster) comes from the shared `useRosterView` hook; the page passes only its game-specific config (sort modes, chip list, placeholders).
+5. **Card components** in `src/pages/<game>/components/` — Character cards, modals, etc. The Lineups (parties) tab is a thin per-game config adapter over the shared `PartiesView` module in `src/components/parties/`, which owns the party grid, cards, and editor for every game. The Digimon tracker's second view is a Completion view instead of Lineups.
 
-Games are registered once in `src/lib/games.ts` — a single registry entry per game supplies the route, the GameSwitcher dropdown entry, and the selection-page card.
+Games are registered once in `src/lib/games.ts` — a single registry entry per game supplies the route, the GameSwitcher dropdown entry, the selection-page card, and the tracker modality (`roster` or `collection`, defined in `src/lib/modalities.ts`) that decides which home-page section and switcher group the game appears in.
 
 ## Key Features
 
@@ -64,8 +70,12 @@ Games are registered once in `src/lib/games.ts` — a single registry entry per 
 - **Debounced saves** — Changes are batched and saved after 1 second of inactivity, reducing database writes.
 - **Row Level Security** — Supabase RLS ensures users can only access their own data.
 - **Automated data updates** — Weekly GitHub Actions pull latest character rosters from community data sources.
-- **Build scoring** — HSR (relics), N2E (cartridges), and P5X (revelation cards) trackers score equipped gear against user-defined preferences (0–100%), measured against the best legal item the game rules allow.
-- **Party management** — Create and name parties of up to 4 characters (P5X uses an 8-slot model: Wonder + 3 personas + 3 phantom thieves + 1 navigator).
+- **Build scoring** — HSR (relics + ranked light cone preferences), ZZZ (drive discs + ranked W-Engine preferences), N2E (cartridges), and P5X (revelation cards) trackers score equipped gear against user-defined preferences (0–100%), measured against the best legal item the game rules allow.
+- **Filter chips** — Per-game toolbar chips narrow the roster to characters needing work (e.g. P5X 🌹 Gated / ⚔ <5★ / MS ✗ / ◈ Rev <5, ZZZ 🐹 Gated, R1999 💠 Resonating / 🍽️ Amplifying). Chips are declared as data and AND-composed by the shared roster view.
+- **Projection stability** — Editing a card never evicts or reorders it mid-gesture; a card that stops matching an active filter is held (dimmed, tagged "no longer matches …") until the edit commits.
+- **Party management** — Create and name parties of up to 4 characters (ZZZ parties hold 3 agents plus a Bangboo companion; P5X uses an 8-slot model: Wonder + 3 personas + 3 phantom thieves + 1 navigator).
+- **Collection tracking** — The Digimon Virtual Pets tracker follows physical devices per product and variant, with copies per condition, per-device game-progress checklists, and a Completion view.
+- **Loading and error states** — Every loading surface uses a shared animated indicator; failed loads and saves render an error surface with a retry action, never an empty roster.
 
 ## Wiki Pages
 

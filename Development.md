@@ -83,11 +83,14 @@ npx playwright test tests/game-switcher.spec.ts
 
 E2E test specs are in the `tests/` directory:
 
-| File                     | Coverage                                               |
-| ------------------------ | ------------------------------------------------------ |
-| `selection-page.spec.ts` | Selection page UI, game cards, badges, images          |
-| `game-switcher.spec.ts`  | Switcher visibility, game switching, dropdown behavior |
-| `navigation.spec.ts`     | Brand title navigation between pages                   |
+| File                            | Coverage                                                         |
+| ------------------------------- | ---------------------------------------------------------------- |
+| `selection-page.spec.ts`        | Selection page UI, modality sections, game cards, badges, images |
+| `game-switcher.spec.ts`         | Switcher visibility, game switching, dropdown behavior           |
+| `cross-game-navigation.spec.ts` | Every tracker route via direct URL and via the game switcher     |
+| `navigation.spec.ts`            | Brand title navigation between pages                             |
+| `n2e-page.spec.ts`              | N2E page title, auth gate, view toggle, switcher, brand link     |
+| `design-tokens.spec.ts`         | Typography roles (base / display / data) and no external fonts   |
 
 Playwright is configured in `playwright.config.ts`:
 
@@ -103,10 +106,10 @@ Playwright is configured in `playwright.config.ts`:
 
 [Husky](https://typicode.github.io/husky/) manages the local git hooks:
 
-| Hook         | Runs                                                              | Purpose                                                  |
-| ------------ | ---------------------------------------------------------------- | -------------------------------------------------------- |
-| `pre-commit` | `openspec validate --all`                                        | Rejects a commit if any OpenSpec spec or change is invalid |
-| `pre-push`   | `format:check`, `lint`, `test`, `build`, `test:e2e`              | Gates a push on the full local check suite               |
+| Hook         | Runs                                                | Purpose                                                    |
+| ------------ | --------------------------------------------------- | ---------------------------------------------------------- |
+| `pre-commit` | `openspec validate --all`                           | Rejects a commit if any OpenSpec spec or change is invalid |
+| `pre-push`   | `format:check`, `lint`, `test`, `build`, `test:e2e` | Gates a push on the full local check suite                 |
 
 ---
 
@@ -132,19 +135,22 @@ Triggered on **push and pull requests** to **main**. Runs Vitest with coverage a
 
 ### Data Update Workflows
 
-| Workflow                | Schedule                  | Purpose                                                                                                                                                                               |
-| ----------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `update-hsr-data.yml`   | Weekly (Sunday 00:00 UTC) | Pulls latest HSR character, relic set, and light cone data from StarRailRes, downloads images, uploads to ImageKit, regenerates static data files                                     |
-| `update-r1999-data.yml` | Weekly (Sunday 00:00 UTC) | Pulls latest R1999 arcanist and psychube data from multiple sources (kornblume, Fandom Wiki, CN ArcanistMap), uploads images to ImageKit, regenerates static data files               |
-| `update-n2e-data.yml`   | Weekly (Sunday 00:00 UTC) | Pulls latest N2E esper, arc, and cartridge stat data from everness.info GraphQL API, downloads images from NTE_Assets GitHub repo, uploads to ImageKit, regenerates static data files |
-| `update-ae-data.yml`    | Weekly (Sunday 00:00 UTC) | Pulls latest AE operator data from Prydwen.gg, downloads portraits, uploads to ImageKit, regenerates static data files                                                                |
-| `update-p5x-data.yml`   | Weekly (Sunday 00:00 UTC) | Pulls latest P5X thief and persona data from Prydwen.gg, downloads portraits, uploads to ImageKit, regenerates static data files                                                      |
+| Workflow                | Schedule                  | Purpose                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ----------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `update-hsr-data.yml`   | Weekly (Sunday 00:00 UTC) | Pulls latest HSR character, relic set, and light cone data from StarRailRes, downloads images, uploads to ImageKit, regenerates static data files                                                                                                                                                                                                                                                                 |
+| `update-r1999-data.yml` | Weekly (Sunday 00:00 UTC) | Pulls latest R1999 arcanist and psychube data from multiple sources (kornblume, Fandom Wiki, CN ArcanistMap), uploads images to ImageKit, regenerates static data files                                                                                                                                                                                                                                           |
+| `update-n2e-data.yml`   | Weekly (Sunday 00:00 UTC) | Pulls latest N2E esper, arc, and cartridge stat data from everness.info GraphQL API, downloads images from NTE_Assets GitHub repo, uploads to ImageKit, regenerates static data files                                                                                                                                                                                                                             |
+| `update-ae-data.yml`    | Weekly (Sunday 00:00 UTC) | Pulls latest AE operator data from Prydwen.gg, downloads portraits, uploads to ImageKit, regenerates static data files                                                                                                                                                                                                                                                                                            |
+| `update-p5x-data.yml`   | Weekly (Sunday 00:00 UTC) | Pulls latest P5X thief and persona data from Prydwen.gg, downloads portraits, uploads to ImageKit, regenerates static data files                                                                                                                                                                                                                                                                                  |
+| `update-zzz-data.yml`   | Weekly (Sunday 01:00 UTC) | Pulls latest ZZZ agent, drive disc suit, and W-Engine data from the Enka.Network store, Bangboo data from the HoyoLab wiki API (reconciled against the ZZZ Fandom wiki), downloads icons, uploads to ImageKit, regenerates static data files                                                                                                                                                                      |
+| `update-dgm-data.yml`   | Manual dispatch only      | Regenerates the Digimon product catalog from the curated seed `scripts/seeds/dgm-products.json` and the per-product progress guides in `scripts/seeds/dgm-guides/`, resolving variant images through the Wikimon API and uploading them to ImageKit. No upstream to poll — the seed is edited by hand; `node scripts/update-dgm-data.mjs --sync-wikimon` prints a drift report against Wikimon and writes nothing |
 
 All data update workflows:
 
 - Can be manually triggered via `workflow_dispatch`.
 - Create a pull request if changes are detected.
 - Run with `contents: write` permissions to commit changes.
+- Share their plumbing (env loading, ImageKit init / exists / upload, `--reupload-*` flags, catalog diffing) through `scripts/lib/pipeline.mjs`; each script keeps only its game-specific fetching and codegen.
 
 ### Dependabot
 
@@ -163,7 +169,7 @@ GitHub's CodeQL scanning is enabled for security analysis of the codebase.
 ```
 .github/workflows/     # CI/CD pipelines
 public/                # Static assets (images, favicon)
-scripts/               # Data update scripts (update-hsr-data.mjs, update-r1999-data.mjs, update-n2e-data.mjs, update-ae-data.mjs, update-p5x-data.mjs)
+scripts/               # Data update scripts (update-{hsr,zzz,r1999,p5x,ae,n2e,dgm}-data.mjs), shared pipeline (lib/pipeline.mjs), curated Digimon seed + guides (seeds/)
 src/
 ├── components/        # Shared UI components
 ├── hooks/             # React hooks (auth, debounced saves, per-game)

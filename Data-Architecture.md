@@ -28,6 +28,11 @@ interface HsrTrackedCharacter extends Character {
   isFavorited: boolean;
   level: number; // 1–80
   tracesAttained: boolean;
+  useAltPortrait: boolean; // cosmetic: alternate-gender portrait (Trailblazer path forms only)
+  lightConeId: string | null; // catalog id of equipped Light Cone (from light_cones.ts)
+  lightConeLevel: number; // 1–80
+  lightConeSuperimposition: number; // 1–5 (S1–S5)
+  lightConePreferences: string[]; // ordered ALL_LIGHT_CONES ids, highest priority first, no duplicates
   relics: {
     head: EquippedRelic | null;
     hands: EquippedRelic | null;
@@ -38,37 +43,59 @@ interface HsrTrackedCharacter extends Character {
   };
   buildPreferences: {
     mainStats: {
-      body: BuildStat[];
-      feet: BuildStat[];
-      sphere: BuildStat[];
-      rope: BuildStat[];
+      body: StatPreference[];
+      feet: StatPreference[];
+      sphere: StatPreference[];
+      rope: StatPreference[];
     };
-    subStats: BuildStat[];
+    subStats: StatPreference[];
+    relicSetId?: string | null; // preferred 4-piece relic set (single choice)
+    planarSetId?: string | null; // preferred 2-piece planar ornament set (single choice)
     comments?: string;
   };
 }
 ```
 
+`lightConePreferences` is a pure ranking (index 0 = first choice) with no comparison operators, so it is stored as an ordered `TEXT[]` column on the character row — the same shape as AE `weaponPreferences` — rather than as preference rows. `useAltPortrait` is display-only: `false` renders the default portrait (Stelle), `true` the alternate (Caelus).
+
 **Equipped Relic:**
 
 ```typescript
 interface EquippedRelic {
-  setId: string;
-  mainStat: string;
-  subStats: SubStat[];
+  setId: string | null;
+  mainStat: string | null;
+  subStats: string[]; // stat types only — numeric values are not tracked
 }
 ```
 
-**Party:**
+**Stat Preference** — one entry in any build/cartridge/disc/revelation preference chain (shared across HSR, N2E, ZZZ, P5X):
 
 ```typescript
-interface HsrParty {
+interface StatPreference {
+  stat: string;
+  operator: string | null; // '>' | '>=' | 'OR' | null (last entry)
+  orderIndex: number;
+}
+```
+
+**Party:** HSR uses the shared `Party` / `PartyMember` interfaces (every roster-modality game does; the per-game member column name — `character_id`, `operator_id`, `agent_id` — is mapped at the party-persistence seam):
+
+```typescript
+interface PartyMember {
+  entityId: string; // catalog id of the tracked entity
+  slotIndex: number; // 0-based; 0–3 for 4-slot games, 0–2 for ZZZ
+}
+
+interface Party {
   id: string;
   profileId: string;
   name: string;
-  notes: string;
+  notes: string | null;
+  tier?: string | null;
+  isFavorited?: boolean;
+  companionId?: string | null; // party-level Companion Slot pick (ZZZ Bangboo) — one column, never a member row
+  members: PartyMember[];
   createdAt: string;
-  members: HsrPartyMember[]; // characterId + slotIndex (0–3)
 }
 ```
 
@@ -109,8 +136,8 @@ interface N2ETrackedCharacter extends N2ECharacter {
   cartridgeMainStat: string | null;
   cartridgeSubStats: string[]; // up to 4 stat types
   cartridgePreferences: {
-    mainStats: BuildStat[];
-    subStats: BuildStat[];
+    mainStats: StatPreference[];
+    subStats: StatPreference[];
     comments?: string;
   };
 }
@@ -214,6 +241,93 @@ interface P5xRevelationPreferences {
 
 **Party:** Uses the shared `Party` / `PartyMember` interfaces. Members have `member_type` (`'thief'`, `'persona'`, or `'navigator'`) and `slot_index` 1–7 (slots 1–3 = personas, 4–6 = active thieves, 7 = navigator). Wonder is implicit (never stored).
 
+#### Zenless Zone Zero
+
+**Tracked Agent** — extends the static `ZzzAgent` definition:
+
+```typescript
+interface ZzzTrackedAgent extends ZzzAgent {
+  dbId?: string;
+  isFavorited: boolean;
+  level: number; // 1–60
+  mindscape: number; // 0–6 (Mindscape Cinema dupe rank, shown M0–M6)
+  coreSkill: number; // 0–6: 0 unenhanced, 1–6 shown as the A→F letter rungs
+  skillProgress: number; // 0 not started, 1 all five combat skills at the base Lv. 11 cap, 2 Pass-maxed to Lv. 12
+  discs: Record<ZzzDiscSlot, ZzzEquippedDisc | null>; // slots 1–6; null = empty slot
+  buildPreferences: ZzzDiscBuildPreferences;
+  wEngineId: string | null; // catalog id of equipped W-Engine (from wengines.ts)
+  wEngineLevel: number; // 0–60 (engines start at level 0)
+  wEnginePhase: number; // 1–5 (P1–P5)
+  wEnginePreferences: string[]; // ordered ALL_ZZZ_WENGINES ids, highest priority first, no duplicates
+}
+```
+
+`skillProgress` is a single ordered aggregate (the P5X shape): per-skill levels are not tracked, and the Mindscape 3/5 bonus that pushes skills past the base cap is derived from `mindscape`, never entered. The W-Engine fields replay the HSR Light Cone shape — equipped engine as parent columns plus an atomic `TEXT[]` ranking.
+
+**Equipped Drive Disc:**
+
+```typescript
+type ZzzDiscSlot = 1 | 2 | 3 | 4 | 5 | 6; // 1–3 fixed main stats, 4–6 variable
+
+interface ZzzEquippedDisc {
+  suitId: string | null;
+  mainStat: string | null;
+  subStats: string[]; // stat types only (HSR precedent)
+}
+```
+
+**Disc Build Preferences:**
+
+```typescript
+interface ZzzDiscBuildPreferences {
+  mainStats: {
+    4: StatPreference[];
+    5: StatPreference[];
+    6: StatPreference[];
+  };
+  subStats: StatPreference[];
+  discSuit4Id?: string | null; // preferred 4-piece suit (single choice)
+  discSuit2Id?: string | null; // preferred 2-piece suit — may equal discSuit4Id (6pc of one suit)
+  comments?: string;
+}
+```
+
+**Party:** Uses the shared `Party` / `PartyMember` interfaces with 3-agent squads (`slotIndex` 0–2). `companionId` carries the party's Bangboo pick — a static-catalog id stored as one nullable column on the party row, never a member row.
+
+#### Digimon Virtual Pets
+
+The first **collection-modality** tracker: the tracked entity is a physical **product** (one release), its colourways and regional editions are **variants**, and per-variant state is a count of physical **copies** per **condition**. There are no parties or equipment; the second view is a Completion view.
+
+**Tracked Product** — extends the static `DgmProduct` definition (`id`, `name`, `line`, `series`, `releaseYear`, `variants: DgmVariant[]`, optional `guide: DgmProgressGuide`):
+
+```typescript
+interface DgmTrackedProduct extends DgmProduct {
+  dbId?: string;
+  isFavorited: boolean;
+  notes: string;
+  progress: string[]; // checked progress-guide item ids (`{trackId}:{slug}`)
+  variantState: Record<string, DgmTrackedVariant>; // keyed by variant id; a missing key = no copies, not wishlisted
+}
+```
+
+**Tracked Variant, copies and condition:**
+
+```typescript
+type DgmCondition = 'sealed' | 'boxed' | 'loose'; // sealed = never opened (not playable); boxed = opened, box kept; loose = device only
+type DgmCopyCounts = Record<DgmCondition, number>;
+
+interface DgmTrackedVariant {
+  wishlist: boolean; // independent of ownership — a variant can be owned and still wanted
+  copies: DgmCopyCounts;
+}
+
+type DgmOwnership = 'owned' | 'wishlist' | 'interested'; // derived, never stored
+```
+
+Copies have no identity (no acquired date, price, or serial) — only a count per condition. **Ownership** is derived from variant state at read time: `owned` when any variant holds a copy, else `wishlist` when any variant is wishlisted, else `interested` (tracked, nothing set). A product is **playable** when some variant holds an opened copy (`boxed + loose > 0`); playability, not ownership, gates **game progress** — the `progress` array of checked guide items, rewritten whole on every toggle.
+
+**Progress Guide** (static, part of the catalog): `DgmProgressGuide` = `overall` formula (`'track-mean'` | `'item-weighted'`) + ordered tracks → groups → items (`id`, `label`, optional `hint`, optional `requires: string[]` — checking an item pulls in its prerequisites transitively, unchecking drops its dependents).
+
 ### Supabase Database Schema
 
 All tables are defined via SQL migrations in `supabase/migrations/`.
@@ -224,17 +338,21 @@ All tables are defined via SQL migrations in `supabase/migrations/`.
 | --------------- | ----------------------------------------------- | -------------------------- |
 | `user_profiles` | `id TEXT PRIMARY KEY`, `updated_at TIMESTAMPTZ` | Keyed to Supabase auth UID |
 
+The `user_profiles` row every tracked-entity FK points at is **provisioned server-side, never by the client**: the `on_auth_user_created` trigger (`AFTER INSERT ON auth.users`, calling the `SECURITY DEFINER` function `public.handle_new_user()`) inserts `user_profiles (id)` with `ON CONFLICT DO NOTHING` at sign-up, and the migration that introduced it backfilled a row for every pre-existing `auth.users` entry. The roster insert path is therefore a single insert — it no longer upserts the profile first.
+
 #### HSR Tables
 
 | Table                             | Columns                                                                                                                               | Constraints                            |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `hsr_tracked_characters`          | `id UUID PK`, `profile_id TEXT`, `character_id TEXT`, `level INT`, `traces_attained BOOL`, `is_favorited BOOL`, `build_comments TEXT`, `light_cone_id TEXT`, `light_cone_level INT`, `light_cone_superimposition INT` | UNIQUE(`profile_id`, `character_id`)   |
+| `hsr_tracked_characters`          | `id UUID PK`, `profile_id TEXT`, `character_id TEXT`, `level INT`, `traces_attained BOOL`, `use_alt_portrait BOOL NOT NULL DEFAULT false`, `is_favorited BOOL`, `build_comments TEXT`, `relic_set_id TEXT`, `planar_set_id TEXT`, `light_cone_id TEXT`, `light_cone_level INT`, `light_cone_superimposition INT`, `light_cone_preferences TEXT[] NOT NULL DEFAULT '{}'` (ordered Light Cone ids) | UNIQUE(`profile_id`, `character_id`)   |
 | `hsr_equipped_relics`             | `id UUID PK`, `tracked_character_id UUID FK`, `slot TEXT`, `set_id TEXT`, `main_stat TEXT`                                            | UNIQUE(`tracked_character_id`, `slot`) |
-| `hsr_relic_substats`              | `id UUID PK`, `relic_id UUID FK`, `stat_type TEXT`, `stat_value TEXT`                                                                 | —                                      |
+| `hsr_relic_substats`              | `id UUID PK`, `relic_id UUID FK`, `stat_type TEXT`                                                                                    | Index `idx_hsr_relic_substats_relic_id` on `relic_id` |
 | `hsr_build_preference_main_stats` | `id UUID PK`, `tracked_character_id UUID FK`, `slot TEXT`, `stat TEXT`, `operator_to_next TEXT`, `order_index INT`                    | —                                      |
 | `hsr_build_preference_sub_stats`  | `id UUID PK`, `tracked_character_id UUID FK`, `stat TEXT`, `operator_to_next TEXT`, `order_index INT`                                 | —                                      |
-| `hsr_parties`                     | `id UUID PK`, `profile_id TEXT`, `name TEXT`, `notes TEXT`, `created_at TIMESTAMPTZ`                                                  | —                                      |
+| `hsr_parties`                     | `id UUID PK`, `profile_id TEXT`, `name TEXT`, `notes TEXT`, `tier TEXT`, `is_favorited BOOL`, `created_at TIMESTAMPTZ`                | —                                      |
 | `hsr_party_members`               | `id UUID PK`, `party_id UUID FK`, `character_id TEXT`, `slot_index INT` (0–3)                                                         | UNIQUE(`party_id`, `slot_index`)       |
+
+`light_cone_preferences` is the HSR twin of AE's `weapon_preferences`: an ordered array column (index 0 = first choice, no comparison operators) rather than a preference-rows child table, so the ranking saves atomically in one column update. `use_alt_portrait` is a cosmetic toggle for characters with an alternate portrait (the Trailblazer path forms). `hsr_relic_substats.relic_id` was the only FK child column without a supporting index; `idx_hsr_relic_substats_relic_id` backs both the roster load's `hsr_equipped_relics → hsr_relic_substats` embed and the substats RLS policies, which join back through `hsr_equipped_relics`.
 
 #### R1999 Tables
 
@@ -260,7 +378,7 @@ All tables are defined via SQL migrations in `supabase/migrations/`.
 | `ae_parties`            | `id UUID PK`, `profile_id TEXT`, `name TEXT`, `notes TEXT`, `created_at TIMESTAMPTZ`                                                                                                                                  | —                                   |
 | `ae_party_members`      | `id UUID PK`, `party_id UUID FK`, `operator_id TEXT`, `slot_index INT` (0–3)                                                                                                                                          | UNIQUE(`party_id`, `slot_index`)    |
 
-`weapon_preferences` is stored as an ordered array column (not a child table) so the ranked list saves atomically in a single column update — sidestepping the non-atomic delete-then-reinsert pattern used by the HSR/N2E stat-chain preference tables.
+`weapon_preferences` is stored as an ordered array column (not a child table) so the ranked list saves atomically in a single column update. It predates the `replace_preference_rows` RPC (see [Multi-Row Writes](#multi-row-writes-rpcs)) that made the HSR/N2E/P5X/ZZZ stat-chain preference tables atomic too; the array shape is kept because a pure ranking carries no per-entry operator and needs no child rows.
 
 #### P5X Tables
 
@@ -275,6 +393,45 @@ All tables are defined via SQL migrations in `supabase/migrations/`.
 P5X parties use an 8-slot model: Wonder (implicit, slot 0, never stored) + 3 persona slots (1–3) + 3 active thief slots (4–6) + 1 navigator slot (7). The `member_type` column discriminates which catalog (`ALL_PERSONAS` vs tracked thieves) the `entity_id` references; `'navigator'` rows reference the `role = 'Navigator'` subset of the thief roster.
 
 `p5x_revelation_cards` stores equipped cards with substats as JSONB (array of `{type, value}`) rather than a separate join table — simpler upsert with no query-independent-substat use case. `p5x_revelation_preferences` follows the same `savePreferenceRows` pattern as HSR build preferences and N2E cartridge preferences (category + stat + operator + order_index rows).
+
+#### ZZZ Tables
+
+| Table                  | Columns                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Constraints                                                                                                                                                                                                                                                              |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `zzz_tracked_agents`   | `id UUID PK`, `profile_id TEXT`, `agent_id TEXT`, `level INT NOT NULL DEFAULT 1`, `mindscape INT NOT NULL DEFAULT 0`, `core_skill INT NOT NULL DEFAULT 0`, `skill_progress SMALLINT NOT NULL DEFAULT 0`, `is_favorited BOOL`, `disc_suit_4_id TEXT`, `disc_suit_2_id TEXT`, `disc_comments TEXT`, `wengine_id TEXT`, `wengine_level INT NOT NULL DEFAULT 0`, `wengine_phase INT NOT NULL DEFAULT 1`, `wengine_preferences TEXT[] NOT NULL DEFAULT '{}'`, `created_at TIMESTAMPTZ` | UNIQUE(`profile_id`, `agent_id`), CHECK(`level BETWEEN 1 AND 60`), CHECK(`mindscape BETWEEN 0 AND 6`), CHECK(`core_skill BETWEEN 0 AND 6`), CHECK(`skill_progress BETWEEN 0 AND 2`), CHECK(`wengine_level BETWEEN 0 AND 60`), CHECK(`wengine_phase BETWEEN 1 AND 5`) |
+| `zzz_equipped_discs`   | `id UUID PK`, `tracked_agent_id UUID FK`, `slot INT` (1–6), `suit_id TEXT`, `main_stat TEXT`                                                                                                                                                                                                                                                                                                                                                                                     | UNIQUE(`tracked_agent_id`, `slot`), CHECK(`slot BETWEEN 1 AND 6`)                                                                                                                                                                                                        |
+| `zzz_disc_substats`    | `id UUID PK`, `disc_id UUID FK`, `stat_type TEXT`                                                                                                                                                                                                                                                                                                                                                                                                                                | Index on `disc_id`                                                                                                                                                                                                                                                       |
+| `zzz_disc_preferences` | `id UUID PK`, `tracked_agent_id UUID FK`, `category TEXT`, `stat TEXT`, `operator_to_next TEXT`, `order_index INT`                                                                                                                                                                                                                                                                                                                                                               | CHECK(`category IN ('slot4_main','slot5_main','slot6_main','sub_stats')`), CHECK(`operator_to_next IN ('>','>=','OR')`)                                                                                                                                                  |
+| `zzz_parties`          | `id UUID PK`, `profile_id TEXT`, `name TEXT NOT NULL DEFAULT 'New Party'`, `notes TEXT`, `tier TEXT`, `is_favorited BOOL`, `bangboo_id TEXT`, `created_at TIMESTAMPTZ`                                                                                                                                                                                                                                                                                                           | —                                                                                                                                                                                                                                                                        |
+| `zzz_party_members`    | `id UUID PK`, `party_id UUID FK`, `agent_id TEXT`, `slot_index INT` (0–2)                                                                                                                                                                                                                                                                                                                                                                                                        | UNIQUE(`party_id`, `slot_index`), CHECK(`slot_index BETWEEN 0 AND 2`)                                                                                                                                                                                                    |
+
+Every `zzz_*` table has RLS enabled with the four user-scoped policies (`SELECT` / `INSERT` / `UPDATE` / `DELETE`): `zzz_tracked_agents` and `zzz_parties` compare `profile_id` to the caller's UID directly; `zzz_equipped_discs`, `zzz_disc_preferences`, and `zzz_party_members` reach ownership through an `EXISTS` join to their parent row, and `zzz_disc_substats` joins two levels up (`zzz_equipped_discs → zzz_tracked_agents`). All child FKs cascade on delete and are indexed (`profile_id` on the two parent tables, the FK column on each child).
+
+- **Skill progress** — `skill_progress` is the single ordered aggregate described under the tracked-agent type (0 / 1 / 2 with `CHECK BETWEEN 0 AND 2`). It replaced an earlier set of five per-skill `skill_*_maxed` booleans: rows with all five flags set were backfilled to `2`, everything else restarted at `0`, and the boolean columns were dropped.
+- **Drive Discs** — `zzz_equipped_discs` is one row per agent + slot (slots 1–3 fixed mains, 4–6 variable); `zzz_disc_substats` holds stat types only (no numeric values — HSR precedent). Suit picks and comments are single-select scalars on the parent row; the preference chains use the single-table category shape of `p5x_revelation_preferences`.
+- **W-Engine** — the equipped engine lives as parent columns plus a ranked `wengine_preferences TEXT[]` (HSR Light Cone shape); level floor is 0 because ZZZ engines start at level 0.
+- **Bangboo** — one companion pick per party, stored party-level as the nullable `bangboo_id` column referencing the static bangboo catalog (no FK by design: the catalog lives in the app bundle, not the DB).
+
+#### DGM Tables
+
+| Table                  | Columns                                                                                                                                                                                       | Constraints                                                                                                                                                                                                                                  |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dgm_tracked_products` | `id UUID PK`, `profile_id TEXT`, `product_id TEXT`, `is_favorited BOOL NOT NULL DEFAULT false`, `notes TEXT NOT NULL DEFAULT ''`, `progress TEXT[] NOT NULL DEFAULT '{}'`, `created_at TIMESTAMPTZ` | UNIQUE(`profile_id`, `product_id`)                                                                                                                                                                                                           |
+| `dgm_tracked_variants` | `id UUID PK`, `tracked_product_id UUID FK`, `variant_id TEXT`, `wishlist BOOL NOT NULL DEFAULT false`, `sealed INT NOT NULL DEFAULT 0`, `boxed INT NOT NULL DEFAULT 0`, `loose INT NOT NULL DEFAULT 0`   | UNIQUE(`tracked_product_id`, `variant_id`), CHECK(`sealed >= 0`), CHECK(`boxed >= 0`), CHECK(`loose >= 0`), CHECK `dgm_tracked_variants_meaningful` (`wishlist OR sealed + boxed + loose > 0`)                                               |
+
+The product row carries favorite, notes, and the game-progress item ids (`progress`, rewritten whole on every toggle through the debounced queue). A variant row exists only while it means something — wishlisted, or holding at least one copy — with one counter per condition (`sealed` / `boxed` / `loose`) and an independent `wishlist` flag; the client deletes the row instead of writing an empty one, and the `dgm_tracked_variants_meaningful` CHECK makes the database refuse an empty row too. Ownership is never stored: `owned` = any counter > 0. Variant writes are single-row upserts (resolved on `(tracked_product_id, variant_id)`) or deletes, and the variant rows are joined onto the product on load through the roster `extras` seam. There are no parties, equipment, or multi-row writes, so no RPC is involved. RLS: `dgm_tracked_products` compares `profile_id` to the caller's UID; `dgm_tracked_variants` is reached through its product's ownership (the HSR relic pattern). Both use the `(select auth.uid())` form from the start.
+
+#### Multi-Row Writes (RPCs)
+
+Every write that touches more than one row runs inside a **`SECURITY INVOKER` plpgsql function** so the steps commit or roll back as a unit, in one round trip, under the caller's own RLS policies. Table and column names arrive as data because the shapes are shared across games; each is validated by the `assert_game_table` allowlist (must match `^(hsr|r1999|n2e|ae|p5x|zzz)_[a-z0-9_]+$` and resolve to an existing `public` table) and interpolated with `%I` quoting, so no untrusted SQL is ever assembled. `EXECUTE` is granted to `authenticated` only.
+
+| Function                                                                                                             | Called by                                                    | What it does                                                                                                                                                                                                                                                              |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `replace_preference_rows(p_parent_id, p_delete_from, p_parent_update, p_inserts)`                                    | `savePreferenceRows` (HSR / N2E / P5X / ZZZ preference chains) | Deletes the child rows whose FK matches the parent id (one `{table, fk_column}` per child table), applies an optional column update to the parent row (raising if the row is not found), then inserts the new ordered rows per table — the former delete / update / reinsert call sequence as one statement. |
+| `upsert_equipment_slot(p_table, p_row, p_conflict_columns, p_substat_table, p_substat_fk, p_substats)` → `uuid`      | `upsertEquipmentSlot` (`upsertRelic` for HSR, `upsertDisc` for ZZZ) | Upserts the slot row on its unique key, deletes its old substat rows, inserts the new ones with the slot id filled in, and returns the slot row id.                                                                                                                       |
+| `save_party(p_parties_table, p_members_table, p_profile_id, p_party_id, p_party_row, p_members)` → `uuid`            | `createPartyPersistence().saveParty` (every game with parties) | Inserts the party row (writing `profile_id`) or updates it by id (raising if no row matches — RLS makes a foreign party invisible), deletes its member rows on update, inserts the new member rows with `party_id` filled in, and returns the party id. `p_party_row` carries name/notes plus game extras (`tier`, `bangboo_id`, …). |
+
+Both helpers share `insert_json_rows(p_table, p_rows)`, which inserts a JSONB array writing only the columns the rows carry so defaults (`id`, `created_at`) still apply. The mocked unit tests assert only the RPC payload shape; the functions' atomicity, RLS enforcement, and the allowlist are verified by applying the full migration history to a throwaway `postgres:16` container (see Known Limitations in `CLAUDE.md`).
 
 ---
 
@@ -338,6 +495,31 @@ Weekly GitHub Actions pull updated character data from community sources and reg
 | **Image Hosting** | [ImageKit](https://imagekit.io/) — thief portraits (256×256 webp) uploaded via ImageKit API. Supports `--reupload-all` and `--reupload-thieves` flags.                                                                                                                                                                                                             |
 | **Process**       | 1. Fetch the character list page-data.<br>2. Fetch each character's detail page-data for the Persona name and hashed image URL; download/resize/upload portraits missing from ImageKit.<br>3. Regenerate `src/data/persona-5-phantom-x/thieves.ts`.<br>4. Create a PR if changes are detected.                                                                     |
 
+#### ZZZ Data Update (`update-zzz-data.yml`)
+
+| Aspect            | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Schedule**      | Weekly (Sunday 01:00 UTC), also manually triggerable via `workflow_dispatch`                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| **Script**        | `scripts/update-zzz-data.mjs`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Sources**       | 1. [Enka.Network store](https://github.com/EnkaNetwork/API-docs/tree/master/store/zzz) (GitHub raw) — agents, Drive Disc suits, W-Engines; images from the Enka CDN.<br>2. [HoyoLab wiki API](https://wiki.hoyolab.com/) — Bangboo list and icons (the Enka store carries no bangboo file).<br>3. [ZZZ Fandom Wiki](https://zenless-zone-zero.fandom.com/) — reconciles the HoyoLab Bangboo list against its playable-Bangboo category; entries HoyoLab hides as stubs are supplemented with Fandom's rank and portrait. |
+| **Image Hosting** | [ImageKit](https://imagekit.io/) — agent portraits, disc suit icons, W-Engine icons, and Bangboo icons. Supports `--reupload-all`, `--reupload-agents`, `--reupload-discs`, `--reupload-wengines`, `--reupload-bangboos`.                                                                                                                                                                                                                                                                                             |
+| **Process**       | 1. Fetch agents, disc suits, and W-Engines from the Enka store; fetch Bangboos from HoyoLab and reconcile with Fandom.<br>2. Download/upload the four asset classes missing from ImageKit.<br>3. Regenerate `src/data/zenless-zone-zero/agents.ts`, `disc_suits.ts`, `wengines.ts`, and `bangboos.ts`.<br>4. Create a PR if changes are detected.                                                                                                                                                                       |
+
+#### Digimon Data Update (`update-dgm-data.yml`)
+
+The Digimon product catalog is **curated, not fetched** — external sources inform the seed but never overwrite it, so the workflow is manual-dispatch only (there is no upstream to poll).
+
+| Aspect            | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Schedule**      | `workflow_dispatch` only                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| **Script**        | `scripts/update-dgm-data.mjs`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| **Sources**       | 1. `scripts/seeds/dgm-products.json` — the hand-authored source of truth: products (one release each) with their variants (colourways / regional editions). Edited by hand in a normal PR; scope is the modern era (2010 onward).<br>2. `scripts/seeds/dgm-guides/<productId>.json` — one hand-written progress guide per product that has one (`overall` formula + tracks → groups → items with `hint` / `requires`), written once from the device and its manual; attached to the product by the script, which rejects a guide whose file name matches no product.<br>3. [Wikimon](https://wikimon.net/) (MediaWiki `api.php`, CC BY-SA 3.0) — the fact source for release dates, version lists, shell colourways, and product images. Each product names its Wikimon page; a variant's `imageSource` is `wikimon:<File name>`, resolved to a URL at run time. |
+| **Image Hosting** | [ImageKit](https://imagekit.io/) — variant images under `/digimon/devices/{variantId}.webp` (variant ids are the ImageKit asset names, never renamed). Supports `--reupload-all` and `--reupload-devices`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| **Process**       | 1. Validate the product seed (unique product/variant ids, required fields, region enum, 4-digit variant years, ≥1 variant per product) and each guide (acyclic `requires`, ids of the form `{trackId}:{slug}`).<br>2. Resolve `wikimon:` image sources via the Wikimon API; download/upload variant images missing from ImageKit.<br>3. Regenerate `src/data/digimon/products.ts` (`ALL_PRODUCTS` + `DGM_LINES`).<br>4. Create a PR if changes are detected.                                                                                                                                                                                                                                       |
+| **Sync report**   | `node scripts/update-dgm-data.mjs --sync-wikimon` is a **report, never a write**: it fetches every referenced Wikimon page and prints, per product, colourways / versions with no variant, variant years the page does not list, gallery image candidates for unsourced variants, and pages in Wikimon's List of Virtual Pets that no product references. A human folds what matters into the seed by hand.                                                                                                                                                                                                                                                                                       |
+
+Humulos / Digitama Hatchery is **not** a catalog source: its partner / friend / map guides may inform a hand-written progress guide as a cross-check, but no script ever fetches it. Fix products in the seed, then regenerate — never in `src/data/digimon/`.
+
 ### User Data (Supabase)
 
 User-specific tracking data (levels, relics, favorites, parties) is persisted in **Supabase PostgreSQL**. The Supabase client (`src/lib/supabase.ts`) is configured with:
@@ -384,8 +566,10 @@ The per-game hooks share their lifecycle through two generic base hooks in `src/
 
 All database tables have **Row Level Security** policies enforced by Supabase:
 
-- Users can **only access their own data** — all queries are filtered by `profile_id` matching the authenticated user's UID.
+- Users can **only access their own data** — all queries are filtered by `profile_id` matching the authenticated user's UID. Child tables (relics, substats, preference rows, party members, variants) reach ownership through an `EXISTS` join back to their owning row.
 - RLS policies are defined on every table (`SELECT`, `INSERT`, `UPDATE`, `DELETE`).
+- **`auth.uid()` is evaluated once per statement.** Every policy compares against `(select auth.uid())::text` rather than a bare `auth.uid()::text`: Postgres treats the bare call as volatile-per-row and re-runs it for each row a policy inspects (and, for the child-table `EXISTS` policies, per embedded row on every roster load), while the scalar-subquery form lets the planner hoist it into an InitPlan — the pattern Supabase's RLS performance guidance recommends. The rewrite was done generically over `pg_policies` in one migration: it reads back each policy's deparsed `USING` / `WITH CHECK` expression, replaces `auth.uid()` with `(SELECT auth.uid())`, and re-applies it with `ALTER POLICY` — policy names, commands, and roles untouched; policies already in the subquery form are skipped, so the migration is idempotent. Tables added since (`dgm_*`) are written in the subquery form from the start.
+- **Multi-row writes keep RLS in force.** The `replace_preference_rows`, `upsert_equipment_slot`, and `save_party` functions are `SECURITY INVOKER` and run as the calling role, so every table access inside them goes through the caller's policies exactly as direct PostgREST calls would; an update to a row the caller does not own matches nothing and raises. The only `SECURITY DEFINER` function is `handle_new_user()`, which must write `user_profiles` during sign-up before the user has a session; its `search_path` is pinned to `public`.
 
 ### Security Headers
 
@@ -411,3 +595,5 @@ Content Security Policy and other security headers are configured in `vercel.jso
 | **Neverness to Everness** | Character avatars and arc icons served via **ImageKit**. Avatars sourced from [NTE_Assets](https://github.com/Waifus-Grace/NTE_Assets) GitHub repo. Falls back to local paths when ImageKit is not configured.                        |
 | **Arknights: Endfield**   | Operator portraits served via **ImageKit**. Sourced from [Prydwen.gg](https://www.prydwen.gg/) and uploaded by the data update workflow (`scripts/update-ae-data.mjs`). Falls back to local paths when ImageKit is not configured.    |
 | **Persona 5: The Phantom X** | Thief portraits served via **ImageKit**. Sourced from [Prydwen.gg](https://www.prydwen.gg/) and uploaded by the data update workflow (`scripts/update-p5x-data.mjs`). Falls back to local paths when ImageKit is not configured. |
+| **Zenless Zone Zero**     | Agent portraits, Drive Disc suit icons, W-Engine icons, and Bangboo icons served via **ImageKit**. Sourced from the Enka.Network store / CDN and the HoyoLab wiki (Bangboos, reconciled with the ZZZ Fandom wiki) and uploaded by `scripts/update-zzz-data.mjs`. Falls back to local paths when ImageKit is not configured. |
+| **Digimon Virtual Pets**  | Variant (device) images served via **ImageKit** under `/digimon/devices/{variantId}.webp`. Sourced from [Wikimon](https://wikimon.net/) file pages named in the curated seed and uploaded by `scripts/update-dgm-data.mjs`; variants with no sourced image fall back to their local path. |

@@ -1,6 +1,6 @@
 # Game Trackers
 
-This page details the features of each game tracker available in The JonZone Tracker.
+This page details the features of each tracker available in The JonZone Tracker: the six live-service rosters — **Honkai: Star Rail**, **Zenless Zone Zero**, **Reverse: 1999**, **Persona 5: The Phantom X**, **Arknights: Endfield**, and **Neverness to Everness** — and the **Digimon Virtual Pets** collection tracker.
 
 ---
 
@@ -13,8 +13,15 @@ This page details the features of each game tracker available in The JonZone Tra
 - **80+ playable characters** from the game, including 5-star and 4-star rarities.
 - Each character has **name**, **element** (Physical / Fire / Ice / Lightning / Wind / Quantum / Imaginary), and **Path** (Destruction / Hunt / Erudition / Harmony / Nihility / Preservation / Abundance / Remembrance / Elation).
 - Characters and light cones are automatically synced from the [StarRailRes](https://github.com/Mar-7th/StarRailRes) community repository via a weekly GitHub Action.
+- The **Trailblazer** is tracked per **path form** — Destruction, Preservation, Harmony, Remembrance, and Elation are each their own roster entry (e.g. "Trailblazer (Harmony)"), so every form keeps its own level, traces, light cone, and relics.
 
 ### Tracking Features
+
+#### Portrait (Trailblazer forms)
+
+| Field        | Description                                                                                                                                                                                          |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Portrait** | **Stelle** / **Caelus** toggle, shown only on Trailblazer form cards. Purely cosmetic — it switches the card portrait and the form's avatar in party slots (untracked forms use the Stelle default). |
 
 #### Level & Traces
 
@@ -46,9 +53,24 @@ Each relic records:
 
 | Field                | Description                                                                              |
 | -------------------- | ---------------------------------------------------------------------------------------- |
-| **Light Cone**       | Select equipped light cone from ~165 available options, filtered to the character's Path (equipping is path-locked in game). |
+| **Light Cone**       | Select equipped light cone from ~170 available options, filtered to the character's Path (equipping is path-locked in game). |
 | **Light Cone Level** | Light cone level (1–80).                                                                 |
 | **Superimposition**  | Superimposition rank (S1–S5).                                                            |
+
+#### Light Cone Build Preferences
+
+Rank the light cones you want for each character, separately from the relic build preferences:
+
+- **Ranked list** of preferred light cones (first choice on top), edited in a dedicated **Light Cones** dialog opened from the card's **Edit Preferences** button. The picker offers the same path-filtered options as the equip selector.
+- The card's **Preferences** section shows a **preference strip**: up to 5 light cone icon tiles with `#1`, `#2`, … rank badges and `>` between them; longer lists collapse into a `+N` overflow tile that opens the editor. Tiles are display-only — tapping one reveals its name caption; equipping still happens in the picker.
+- A **match badge** on the card's light cone line shows where the equipped cone ranks in the list (`#1`, `#2`, … or `Off-build`), coloured by rank — first choice reads full teal, lower ranks step toward rust.
+
+#### Card Summary
+
+Every collapsed card shows the same two summary lines beneath the stat chips (`Lv`, `Traces ✓/✗`, `Relics n/6`), so cards stay a uniform height:
+
+1. **Light Cone line** — the cone's icon, name, `Lv`, `S` rank, and the match badge above; a dash when nothing is equipped.
+2. **Relic line** — a digest of equipped relic sets with piece counts (e.g. "Genius 4 · Salsotto 2"), using short set names; a dash when no relics are equipped.
 
 #### Build Preferences
 
@@ -59,14 +81,22 @@ Define your ideal build for each character:
 - **Operators** between preferences: `>` (strictly greater priority), `>=` (equal or next), `OR` (equally preferred).
 - **Comments** — free-text notes per character.
 
-#### Relic Scoring
+#### Build Score
 
-The tracker automatically scores each character's equipped relics **0–100%** based on how well they match your build preferences:
+The tracker automatically scores each character's build **0–100%**, shown as an S / A / B / C / D grade badge on the card (S 90+, A 70–89, B 50–69, C 30–49, D below 30). The score has two sides:
 
-- **Main stat contribution:** 40% of total score.
-- **Sub-stat contribution:** 60% of total score.
-- Scores are weighted by the priority order and operators defined in build preferences.
-- Characters can be **sorted by relic score** to quickly identify who needs improvement.
+**Relic score** — how well the equipped relics match the relic build preferences:
+
+- **Set contribution:** 35% — graded match of the preferred 4-piece relic set (head/hands/body/feet) and 2-piece planar set (sphere/rope).
+- **Main stat contribution:** 30% — per-slot main match averaged over all six slots (Head/Hands fixed mains always match; an empty preference chain is treated as don't-care).
+- **Sub-stat contribution:** 35% — per-slot sub match normalized against the **best legal relic** for that slot (the achievable substat pool, excluding the slot's own main stat, top 4).
+- Matches are weighted by the priority order and operators defined in build preferences.
+
+**Light cone term** — where the equipped light cone ranks in the light cone preferences: `#1` scores 1.0, each rank below steps down by 0.25 with a floor of 0.25 (so any listed cone always beats off-build), and an off-build or missing cone scores 0. Light cone level and superimposition never affect the score.
+
+**Blend** — when both sides are active the build score is **75% relic score + 25% light cone term**. An empty light cone list is don't-care (relic score alone); no relic preferences or no relics equipped drops the relic side (light cone term alone); when neither side has data no badge is shown.
+
+- Characters can be **sorted by build score** to quickly identify who needs improvement.
 
 #### Favorites
 
@@ -75,13 +105,117 @@ The tracker automatically scores each character's equipped relics **0–100%** b
 #### Search & Sort
 
 - **Fuzzy search** by character name, element, or path using [Fuse.js](https://fusejs.io/).
-- **Sort** roster alphabetically or by relic score.
+- **Sort** roster by build score (default) or alphabetically.
 
 #### Party Management
 
 - **Create, edit, and delete** named parties.
 - Each party holds up to **4 characters** with assigned slot positions.
-- Parties support custom **names** and **notes**.
+- Parties support custom **names**, **notes**, **tier** ratings, and a **favorite** toggle.
+- **One Trailblazer per party** — once any Trailblazer form is in the lineup, the other forms disappear from the member picker (a game rule: only one path form can be fielded at a time).
+- Party slot avatars follow each form's Stelle / Caelus portrait choice.
+- Parties are stored per user profile in the database.
+
+---
+
+## Zenless Zone Zero
+
+**Route:** `/zenless-zone-zero`
+
+### Agent Roster
+
+- **60 playable agents** from the game — 47 S-Rank and 13 A-Rank.
+- Each agent has **name**, **Specialty** (Attack / Stun / Anomaly / Support / Defense / Rupture, with newer specialties such as Armorer carried through verbatim), and **Attribute** (Physical / Fire / Ice / Electric / Ether, plus the sub-attributes newer agents introduce — Frost, Auric Ink, and others).
+- Agents, W-Engines, and Drive Disc suits are synced weekly from the [Enka.Network store](https://github.com/EnkaNetwork/API-docs) via a GitHub Action. Bangboos come from the HoyoLab wiki API, reconciled against the [Zenless Zone Zero Fandom wiki](https://zenless-zone-zero.fandom.com/) so entries HoyoLab hides are still listed.
+
+### Tracking Features
+
+#### Level & Progression
+
+| Field          | Description                                                                                                                                                                                                                                  |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Level**      | Track agent level (1–60).                                                                                                                                                                                                                    |
+| **Mindscape**  | Mindscape Cinema rank (M0–M6) — the agent's duplicate axis, one rung per extra copy.                                                                                                                                                         |
+| **Core Skill** | Cumulative enhancement ladder **A → F** (A is the first, cheapest rung; F the maximum). Each rung is a prerequisite of the next; deselecting the active rung returns to unenhanced (`—`) — the Core Passive itself is always active in game. |
+
+#### Skills
+
+| Field      | Description                                                                                                                              |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| **Skills** | Aggregate progression 0–2: `0` not started, `1` all five combat skills at the base Lv. 11 cap, `2` pushed to Lv. 12 with Hamster Cage Passes. |
+
+Edited via a two-option segmented row (**Lv11** / **Pass Lv12**), the same shape as P5X's skill progress. Stage 1 is the **Pass-gated** state, shown as a 🐹 Gated chip on the card; stage 2 shows "Skills ✓"; untouched agents show no chip. Per-skill levels are not tracked. A **🐹 Gated** filter chip in the roster toolbar narrows the view to Pass-gated agents.
+
+#### W-Engine
+
+| Field              | Description                                                                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **W-Engine**       | Select the equipped W-Engine from the 100-engine catalog (S / A / B rarities), filtered to the agent's specialty — an off-specialty engine loses its passive in game. |
+| **W-Engine Level** | Engine level (0–60; engines start at 0).                                                                                                               |
+| **Phase**          | Phase rank (P1–P5).                                                                                                                                    |
+
+**W-Engine preferences** mirror HSR's light cone preferences: a **ranked list** edited in a dedicated **W-Engines** dialog (same specialty-filtered options as the equip picker), a **preference strip** on the card (up to 5 icon tiles with `#n` rank badges, a `+N` overflow tile, tap for the name caption), and a **match badge** on the card's W-Engine line (`#1`, `#2`, … or `Off-build`).
+
+#### Drive Discs
+
+Full disc tracking across **6 slots**:
+
+| Slot | Main Stat                                                                                              |
+| ---- | ------------------------------------------------------------------------------------------------------ |
+| 1    | Fixed (HP).                                                                                            |
+| 2    | Fixed (ATK).                                                                                           |
+| 3    | Fixed (DEF).                                                                                           |
+| 4    | Variable (CRIT Rate, CRIT DMG, ATK%, Anomaly Proficiency, HP%, DEF%).                                  |
+| 5    | Variable (ATK%, PEN Ratio, Physical / Fire / Ice / Electric / Ether DMG Bonus, HP%, DEF%).             |
+| 6    | Variable (ATK%, Impact, Anomaly Mastery, Energy Regen, HP%, DEF%).                                     |
+
+Each disc records:
+
+- **Disc suit** it belongs to, from the 30-suit catalog.
+- **Main stat** type (fixed for slots 1–3, variable for 4–6).
+- Up to **4 sub-stats** from 10 types (ATK, ATK%, CRIT Rate, CRIT DMG, PEN, Anomaly Proficiency, HP, HP%, DEF, DEF%); a disc's own main stat is excluded from its sub-stat options.
+
+Disc editing uses the canonical two-tab modal (**Equip Discs** / **Build Preferences**). In the equip tab, a slot's stat controls stay dimmed until a suit is chosen, and a variable slot's sub-stats until its main stat is set. The card shows a 6-cell slot grid with suit icons, and its second summary line is a suit digest with piece counts (e.g. "Chaos 4 · Swing 2").
+
+#### Build Preferences (Discs)
+
+- **Preferred 4-piece suit** and **preferred 2-piece suit** dropdowns — the two may be the same suit, in which case six pieces of that suit score a full set.
+- **Main stat preferences** per variable slot (4 / 5 / 6), with ordered priority chains.
+- **Substat preferences** with an ordered priority list.
+- **Operators** between preferences: `>` (strictly greater), `>=` (equal or next), `OR` (equally preferred).
+- **Comments** — free-text notes per agent.
+
+The card's **Target Build** readout shows the chosen suits, per-slot main chains, sub chain, and comments.
+
+#### Build Score
+
+Scored **0–100%** with an S / A / B / C / D grade badge, on the same shape as HSR:
+
+**Disc score** — **set** 35% (4-piece pick graded over 4 pieces, 2-piece pick over 2), **main stat** 30% (per-slot match averaged over all six slots; fixed slots 1–3 always match; an empty chain is don't-care), **sub-stat** 35% (per-slot match normalized against the best legal disc — the achievable pool minus the slot's main, top 4).
+
+**W-Engine term** — the equipped engine's rank in the preference list: `#1` scores 1.0, each rank down −0.25 with a floor of 0.25; off-build or no engine scores 0. Engine level and Phase never affect the score.
+
+**Blend** — **75% disc score + 25% W-Engine term** when both sides are active; a lone active side takes the whole score; no badge when neither has data.
+
+- Agents can be **sorted by build score**.
+
+#### Favorites
+
+- Pin agents as **favorites** to keep them at the top of the roster list.
+
+#### Search & Sort
+
+- **Fuzzy search** by agent name, specialty, or attribute.
+- **Sort** roster alphabetically, by level, or by build score.
+- **🐹 Gated** filter chip — show only Pass-gated agents (see Skills).
+
+#### Party Management
+
+- **Create, edit, and delete** named parties.
+- Each party holds **3 agents** (Agent 1–3) with assigned slot positions.
+- Each party also has a **Bangboo** companion slot, picked from the 41-Bangboo catalog (S / A ranks) rather than the agent roster. It is stored on the party itself, not as a member.
+- The member picker searches by name, specialty, or attribute; agent slots are accented by attribute.
+- Parties support custom **names**, **notes**, **tier** ratings, and a **favorite** toggle.
 - Parties are stored per user profile in the database.
 
 ---
@@ -131,6 +265,7 @@ The tracker automatically scores each character's equipped relics **0–100%** b
 
 - **Fuzzy search** by arcanist name, afflatus, or damage type.
 - **Sort** roster alphabetically or by level.
+- Two **filter chips** for item-gated progress: **💠 Resonating** — arcanists with resonance in progress (level 1–14, not yet 15); **🍽️ Amplifying** — arcanists with an equipped psychube below A5. Chips combine with AND and each has its own "no match" message.
 
 ---
 
@@ -370,8 +505,13 @@ The tracker scores each Thief's equipped revelation cards **0–100%** based on 
 #### Search & Sort
 
 - **Fuzzy search** by Thief name, codename, Persona name, role, or element.
-- **Sort** roster alphabetically or by level.
-- A **weak-weapon filter chip** in the roster toolbar narrows the view to Thieves whose equipped weapon rarity is below 5★.
+- **Sort** roster alphabetically, by level, or by revelation score.
+- Four **filter chips** in the roster toolbar, one per progression bottleneck, in the card summary's order:
+  - **🌹 Gated** — Thieves at the rose-gated skill stage (skills at Lv8, Rose Lv10 not yet done).
+  - **⚔ <5★** — Thieves whose equipped weapon rarity is below 5★.
+  - **MS ✗** — Thieves who have not completed the Outer Mindscape.
+  - **◈ Rev <5** — Thieves with open revelation slots (fewer than 5 cards equipped).
+- Active chips combine with **AND**. A single active chip shows its own empty message (e.g. "No thieves with open revelation slots."); two or more show "No thieves match the active filters." The chip row wraps onto extra lines on narrow screens.
 
 #### Persona Catalog
 
@@ -391,6 +531,76 @@ The tracker scores each Thief's equipped revelation cards **0–100%** based on 
 
 ---
 
+## Digimon Virtual Pets
+
+**Route:** `/digimon`
+
+The first **collection** tracker: instead of a gacha roster it tracks physical virtual pets you own, want, or are keeping an eye on. There are no parties, equipment, or scores — the second view is **Completion** rather than Lineups. It lives under the **Collections** section of the home page and game switcher.
+
+### Product Catalog
+
+- **43 products** with **89 variants**, across seven lines — Digital Monster, Pendulum, Digivice, D-3, D-Ark, Xros Loader, and Vital Bracelet.
+- A **Product** is one release (e.g. "Digital Monster Ver.20th", "Digivice -25th COLOR EVOLUTION-") with a **name**, **line**, **series**, and **release year** (its earliest variant's year).
+- Each product lists its **Variants** — the colourways and regional editions — each with a **colourway** name, **release year**, **region**, and picture.
+- Scope is the modern era: **2010 onward**. The 1997–2000s originals are deliberately out.
+- The catalog is **curated, not fetched**: a hand-maintained seed is the source of truth, with release dates, version lists, colourways, and product images taken from [Wikimon](https://wikimon.net/) (CC BY-SA 3.0). A sync mode prints a drift report against Wikimon for a human to fold in; it never writes. Variant images are uploaded to ImageKit by the same script, which runs on manual dispatch only.
+
+### Tracking Features
+
+#### Ownership Model
+
+| Term          | Meaning                                                                                                                                                                                                                     |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Copy**      | One physical unit of a variant you hold. Copies have no identity (no price, date, or serial) — only a **count per condition**.                                                                                              |
+| **Condition** | **Sealed** (shrink-wrap intact, never opened), **Boxed** (opened, box and inserts kept), or **Loose** (device only). Sealed > boxed > loose in completeness; a sealed copy is the only one that cannot be played.             |
+| **Wishlist**  | A per-variant "I want this" flag, independent of ownership — a variant can be owned and still wanted (the card only shows the wishlist marker while no copy is held).                                                        |
+| **Ownership** | Derived per product, never stored: **Owned** when any variant holds a copy, else **Wishlist** when any variant is wishlisted, else **Interested** (tracked with nothing set — a reminder to look at it).                     |
+| **Playable**  | A variant with at least one **opened** copy (boxed or loose); a product is playable when any variant is. This, not ownership, gates game progress — a sealed-only collector owns the product but cannot run its game.        |
+
+Adding a product to your collection records interest only; copies and wishlist flags are set afterwards in the product editor.
+
+#### Product Card
+
+- **Line** badge, and summary chips for **ownership** (Owned / Wishlist / Interested), **variants owned / total**, **copy count** (when any), and **release year**.
+- A **variant dot line** — one dot per variant: `●` holds a copy, `◐` wanted but none held, `○` nothing.
+- The card picture is the first variant you own, otherwise the first catalog variant.
+- Once the product is playable and has a progress guide, the header shows an **overall progress %** badge and the summary gains **one bar per progress track**.
+- **Notes** — free text per product (where it came from, box contents, mods).
+- A **Manage** button opens the product editor; variants and progress are never edited inline.
+
+#### Product Editor
+
+A tabbed dialog: a **Variants** tab followed by one tab per progress track.
+
+- **Variants** — per variant, a **Sealed / Boxed / Loose** stepper trio for copy counts and a **Wishlist** toggle. Each variant shows its region and year.
+- **Track tabs** are disabled until some copy is playable. When a product is owned but every copy is sealed, the Variants tab says "Open a copy to track progress."
+
+#### Progress Guides
+
+A product's in-game checklist, hand-written once per product from the device and its manual (Humulos's guides inform the transcription but are never fetched). Currently the Digivice -25th COLOR EVOLUTION- has one.
+
+- A guide is a set of **tracks** (e.g. **Partners**, **Map**), each split into **groups** (a partner's evolution line, an island) of checkable **items**.
+- Items can carry a **hint** shown beside the label (e.g. "Wins: 15", "Boss: Shellmon · Ep. 1–2").
+- Items can **require** other items: checking an item pulls in its prerequisites automatically; unchecking drops everything that depended on it.
+- The overall percentage is chosen per guide — either the **mean of the track percentages** (so a long map list cannot drown a short partner list) or the plain **done-over-all-items** ratio.
+- Progress is kept, not cleared, if the product later stops being playable.
+
+#### Completion View
+
+The second view. An overall row plus one row per product line, each showing **products owned / total** with a percentage bar, and beneath it **variants owned / total** and the **copy count**. Only actual copies count — wishlist and interested products do not.
+
+#### Favorites
+
+- Pin products as **favorites** to keep them at the top of the collection.
+
+#### Search & Sort
+
+- **Fuzzy search** by product name, line, series, or variant colourway.
+- **Sort** collection alphabetically or by release year.
+- No filter chips.
+
+---
+
 ## Shared Features
 
 ### Authentication Gate
@@ -399,11 +609,36 @@ The tracker scores each Thief's equipped revelation cards **0–100%** based on 
 - Clicking a game card without being logged in triggers **Google Sign-In** with a redirect back to the selected game tracker.
 - A **"Requires Login"** badge is shown on game cards for unauthenticated users.
 
+### Tracker Modality
+
+Every tracker is either a **roster** (live-service gacha rosters — entities, builds, lineups) or a **collection** (physical collectibles with ownership and completion). The home page renders one titled section per modality — **Live-Service Rosters** and **Collections** — and the game switcher groups its dropdown the same way. Within a section, trackers appear in a fixed order: the ones played most first, with publisher pairs (the two HoYoverse games) kept adjacent.
+
 ### Game Switcher
 
-- A dropdown menu in the navbar allows **quick switching** between game trackers.
-- Includes a **"Back to Selection"** link to return to the game selection page.
+- A dropdown menu in the navbar allows **quick switching** between trackers, grouped by modality with the current tracker marked.
+- Includes a **"Back to Selection"** link to return to the selection page.
 - The switcher is **only visible** on tracker pages (hidden on the selection page).
+
+### Filter Chips
+
+- Games declare a row of **filter chips** beneath the roster search (currently ZZZ, R1999, and P5X). Each chip is a predicate over the tracked entity — a progression or item-gate bottleneck.
+- Active chips combine with **AND**. Each chip has its own tooltip and, when it is the only active chip, its own "no match" message; with two or more active the message is the generic "No {entities} match the active filters."
+- The chip row wraps onto extra lines on narrow toolbars, and takes the game's accent colour.
+
+### Projection Stability
+
+Editing a card never makes it jump or vanish under your hand:
+
+- Changes you make to the **projection** — a chip toggle, the search term, the sort mode — apply immediately.
+- Changes you make to an **entity** — a slider, a stepper, an equipment edit — are deferred. A card that no longer matches an active chip becomes a **held card**: it dims, desaturates, and wears a ghost tag naming the failed filter ("no longer matches 🐹 Gated"), but stays fully interactive. A held card that matches again simply returns to normal.
+- The card is **released** — re-sorted or evicted with an exit animation — at a release point: committing the card's edit view (the ✓ collapse), closing an equipment editor modal, or toggling the favorite star (a completed intent, so it reorders instantly). Any projection change, view switch, or reload releases every card at once.
+
+### Loading and Error States
+
+- Every loading surface — checking sign-in, loading the roster or collection, loading parties — shows the shared animated **loading indicator** (a three-dot spinner with a status label), never an empty box.
+- A failed load renders a dedicated **error state** — a warning glyph, a cause-neutral message ("Couldn't load your roster."), and a **Retry** button — never an empty-state message. The roster's Retry recovers both the roster and its parties after a shared outage; the parties tab's own Retry reloads parties alone.
+- Failed saves, deletes, and favorite toggles surface as **toasts**, and a party editor stays open if its save fails.
+- A crash or failed chunk load inside a tracker page shows the same error surface with a **Reload** action instead of a blank page.
 
 ### Debounced Saves
 

@@ -121,17 +121,14 @@ All CI/CD pipelines are defined in `.github/workflows/`.
 
 Triggered on every **push** and **pull request**.
 
-**Jobs:**
+**Jobs** (run in parallel; neither depends on the other):
 
-| Job                | Steps                                                                                                                                                                                                                                                                                                     |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **build_and_test** | 1. Checkout code<br>2. Setup Node.js<br>3. Install dependencies (`npm ci`)<br>4. Format check (`npm run format:check`)<br>5. Lint (`npm run lint`)<br>6. Unit tests (Vitest)<br>7. Build (Vite)<br>8. Security audit (`npm audit`)<br>9. OpenSpec check (fails if any active change has incomplete tasks) |
-| **e2e-tests**      | 1. Checkout code<br>2. Setup Node.js<br>3. Install dependencies<br>4. Install Playwright browsers<br>5. Run Playwright tests (headless Chrome)<br>6. Upload Playwright report (always)                                                                                                                    |
-| **deploy**         | Deploys to Vercel via `vercel` CLI (only on push to main, after e2e tests pass)                                                                                                                                                                                                                           |
+| Job                | Steps                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **build_and_test** | 1. Checkout code<br>2. Setup Node.js<br>3. Install dependencies (`npm ci`)<br>4. OpenSpec validate + incomplete-task check<br>5. Format check (`npm run format:check`)<br>6. Lint (`npm run lint`)<br>7. CSP verify<br>8. Unit tests with coverage (`npm run test:coverage`) and upload to [Codecov](https://codecov.io/gh/jchiam/game-tracker)<br>9. Build (Vite)<br>10. Security audit (`npm audit`)                     |
+| **e2e-tests**      | Runs inside the official `mcr.microsoft.com/playwright` container (browsers and system deps preinstalled — the image tag must match the installed `@playwright/test` version, and a step asserts it).<br>1. Checkout code<br>2. Setup Node.js<br>3. Install dependencies<br>4. Assert image/package version match<br>5. Run Playwright tests (Chromium, Firefox, WebKit; 2 workers)<br>6. Upload Playwright report (always) |
 
-### Code Coverage (`codecov.yml`)
-
-Triggered on **push and pull requests** to **main**. Runs Vitest with coverage and uploads results to [Codecov](https://codecov.io/gh/jchiam/game-tracker).
+Deployment is not a CI job: Vercel's Git integration deploys on push to `main` independently of these checks.
 
 ### Data Update Workflows
 

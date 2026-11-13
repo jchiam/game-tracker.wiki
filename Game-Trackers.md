@@ -1,6 +1,6 @@
 # Game Trackers
 
-This page details the features of each tracker available in The JonZone Tracker: the six live-service rosters — **Honkai: Star Rail**, **Zenless Zone Zero**, **Reverse: 1999**, **Persona 5: The Phantom X**, **Arknights: Endfield**, and **Neverness to Everness** — and the **Digimon Virtual Pets** collection tracker.
+This page details the features of each tracker available in The JonZone Tracker: the seven live-service rosters — **Honkai: Star Rail**, **Zenless Zone Zero**, **Reverse: 1999**, **Persona 5: The Phantom X**, **Arknights: Endfield**, **Neverness to Everness**, and **Chaos Zero Nightmare** — and the **Digimon Virtual Pets** collection tracker.
 
 ---
 
@@ -526,6 +526,99 @@ The tracker scores each Thief's equipped revelation cards **0–100%** based on 
   - **Wonder's Team** (4 slots): Wonder (fixed, always present) + 3 Persona equipment slots.
   - **Phantom Thieves** (4 slots): 3 active Phantom Thieves + 1 **Navigator** (an off-field support Thief, `role = 'Navigator'`, restricted to its own slot). Both draw from the user's tracked roster.
 - The party editor renders slot groups as labeled panels with distinct accent colors.
+- Parties support custom **names**, **notes**, **tier** ratings, and a **favorite** toggle.
+- Parties are stored per user profile in the database.
+
+---
+
+## Chaos Zero Nightmare
+
+**Route:** `/chaos-zero-nightmare`
+
+### Combatant Roster
+
+- **39 playable combatants** (5★ and 4★) from Super Creative's roguelike deck-builder.
+- Each combatant has **name**, **class** (Striker / Vanguard / Ranger / Hunter / Psionic / Controller), and **attribute** (Passion / Order / Justice / Void / Instinct). Faction is carried in the catalog but not surfaced.
+- Combatants, Partners, and Memory Fragment sets are synced weekly from [Prydwen.gg](https://www.prydwen.gg/chaos-zero-nightmare/) via a GitHub Action; units Prydwen does not list yet come from hand-curated overlay seeds.
+
+### Tracking Features
+
+#### Level & Progression
+
+| Field            | Description                                                                                                                   |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| **Level**        | Combatant level (1–62: the base cap of 60 plus 2 from Unconscious Awakening). The per-combatant cap itself is not tracked.    |
+| **Manifest Ego** | Duplicate rank 0–6, shown as **T0–T6**.                                                                                      |
+| **Potential**    | A single **Potential Fully Unlocked** toggle for the whole Potential tree (the HSR traces shape); individual nodes are not tracked. |
+
+#### Partner
+
+The Partner is the weapon analog — a gacha support unit assigned to one combatant whose passive is active only while its class matches the combatant's.
+
+| Field              | Description                                                                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Partner**        | Select the equipped Partner from the 50-Partner catalog (3★ / 4★ / 5★), filtered to the combatant's class. An equipped off-class Partner stays listed so a stored value is never hidden. |
+| **Partner Level**  | Partner level (1–60).                                                                                                                                        |
+| **Manifest Ego**   | Partner duplicate rank 0–4, shown as **T0–T4**.                                                                                                              |
+
+**Preferred Partners** is a ranked list edited inline on the card (the same class-filtered options as the equip picker), and the card's Partner line carries a **match badge** (`#1`, `#2`, … or `Off-build`) for the equipped Partner's rank in that list.
+
+#### Memory Fragments
+
+Full tracking across **6 slots**, each with an in-game type name:
+
+| Slot | Type        | Main Stat                                                                                                                |
+| ---- | ----------- | ------------------------------------------------------------------------------------------------------------------------ |
+| I    | Shock       | Fixed (Flat ATK).                                                                                                        |
+| II   | Suppression | Fixed (Flat DEF).                                                                                                        |
+| III  | Denial      | Fixed (Flat HP).                                                                                                         |
+| IV   | Ideal       | Variable (Critical Chance%, Critical Damage%, ATK%, HP%).                                                                |
+| V    | Desire      | Variable (ATK%, Passion / Order / Justice / Void / Instinct Damage%, HP%).                                                |
+| VI   | Imagination | Variable (ATK%, Ego Recovery, HP%, DEF%).                                                                                 |
+
+Each piece records:
+
+- **Set** it belongs to, from the 23-set catalog (16 four-piece sets, 7 two-piece sets — a set is one or the other, never both).
+- **Main stat** (fixed for slots I–III, variable for IV–VI).
+- Up to **4 sub-stats** from 11 types (Flat ATK, ATK%, Critical Chance%, Critical Damage%, Extra Damage%, Damage over Time%, Ego Recovery, Flat HP, HP%, Flat DEF, DEF%); a piece's own main stat is excluded from its sub-stat options.
+
+Fragment editing uses the canonical two-tab modal (**Equip** / **Build Preferences**). In the equip tab, a slot's stat controls stay dimmed until a set is chosen, and a variable slot's sub-stats until its main stat is set. The card shows a 6-cell slot grid with set icons (the slot's Roman numeral when empty) and a set digest line with piece counts; clicking a cell opens the editor anchored to that slot.
+
+#### Build Preferences (Fragments)
+
+- **Target-set composition** — three **Set** selects that together describe the six-slot target. Each select offers only sets whose piece count fits the budget left by the others (6 minus the pieces already chosen) and hides sets already picked, and a select is disabled once nothing fits — so `4 + 2`, `2 + 2 + 2`, a lone 4-piece, or `2 + 2` are all expressible. Order is display order only.
+- **Main stat preferences** per variable slot (IV / V / VI), with ordered priority chains.
+- **Substat preferences** with an ordered priority list.
+- **Operators** between preferences: `>` (strictly greater), `>=` (equal or next), `OR` (equally preferred).
+- **Comments** — free-text notes per combatant.
+
+The card's **Target Build** readout shows one badge per targeted set in composition order, the per-slot main chains, the sub chain, and comments.
+
+#### Build Score
+
+Scored **0–100%** with an S / A / B / C / D grade badge, on the same shape as ZZZ:
+
+**Fragment score** — **set** 35% (`Σ min(count_i, pieces_i) / 6` over the targeted sets, so a 4-piece set is worth 4/6 and a 2-piece set 2/6; surplus pieces never count), **main stat** 30% (per-slot match averaged over all six slots; fixed slots I–III always match; an empty chain is don't-care), **sub-stat** 35% (per-slot match normalized against the best legal piece — the shared pool minus the slot's main, top 4).
+
+**Partner term** — the equipped Partner's rank in the preference list: `#1` scores 1.0, each rank down −0.25 with a floor of 0.25; off-build or no Partner scores 0. Partner level and Manifest Ego never affect the score.
+
+**Blend** — **75% fragment score + 25% Partner term** when both sides are active; a lone active side takes the whole score; no badge when neither has data.
+
+- Combatants can be **sorted by build score**.
+
+#### Favorites
+
+- Pin combatants as **favorites** to keep them at the top of the roster list.
+
+#### Search & Sort
+
+- **Fuzzy search** by combatant name, class, or attribute.
+- **Sort** roster alphabetically, by level, or by build score.
+
+#### Party Management
+
+- **Create, edit, and delete** named parties.
+- Each party holds **3 combatants** (Combatant 1–3) with assigned slot positions.
 - Parties support custom **names**, **notes**, **tier** ratings, and a **favorite** toggle.
 - Parties are stored per user profile in the database.
 

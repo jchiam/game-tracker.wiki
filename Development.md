@@ -140,6 +140,7 @@ Deployment is not a CI job: Vercel's Git integration deploys on push to `main` i
 | `update-ae-data.yml`    | Weekly (Sunday 00:00 UTC) | Pulls latest AE operator data from Prydwen.gg, downloads portraits, uploads to ImageKit, regenerates static data files                                                                                                                                                                                                                                                                                            |
 | `update-p5x-data.yml`   | Weekly (Sunday 00:00 UTC) | Pulls latest P5X thief and persona data from Prydwen.gg, downloads portraits, uploads to ImageKit, regenerates static data files                                                                                                                                                                                                                                                                                  |
 | `update-zzz-data.yml`   | Weekly (Sunday 01:00 UTC) | Pulls latest ZZZ agent, drive disc suit, and W-Engine data from the Enka.Network store, Bangboo data from the HoyoLab wiki API (reconciled against the ZZZ Fandom wiki), downloads icons, uploads to ImageKit, regenerates static data files                                                                                                                                                                      |
+| `update-czn-data.yml`   | Weekly (Sunday 02:00 UTC) | Pulls latest CZN combatant, Partner, and Memory Fragment set data from Prydwen.gg's CloudFront origin (page-data, a Gatsby static query, and a regex-parsed webpack chunk — never evaluated), merges the hand-curated overlay seeds in `scripts/seeds/czn-*.json`, uploads portraits and icons to ImageKit, regenerates static data files |
 | `update-dgm-data.yml`   | Manual dispatch only      | Regenerates the Digimon product catalog from the curated seed `scripts/seeds/dgm-products.json` and the per-product progress guides in `scripts/seeds/dgm-guides/`, resolving variant images through the Wikimon API and uploading them to ImageKit. No upstream to poll — the seed is edited by hand; `node scripts/update-dgm-data.mjs --sync-wikimon` prints a drift report against Wikimon and writes nothing |
 
 All data update workflows:
@@ -166,7 +167,7 @@ GitHub's CodeQL scanning is enabled for security analysis of the codebase.
 ```
 .github/workflows/     # CI/CD pipelines
 public/                # Static assets (images, favicon)
-scripts/               # Data update scripts (update-{hsr,zzz,r1999,p5x,ae,n2e,dgm}-data.mjs), shared pipeline (lib/pipeline.mjs), curated Digimon seed + guides (seeds/)
+scripts/               # Data update scripts (update-{hsr,zzz,r1999,p5x,ae,n2e,czn,dgm}-data.mjs), shared pipeline (lib/pipeline.mjs), overlay seeds for P5X / CZN + curated Digimon seed + guides (seeds/)
 src/
 ├── components/        # Shared UI components
 ├── hooks/             # React hooks (auth, debounced saves, per-game)

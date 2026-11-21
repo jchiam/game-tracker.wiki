@@ -275,7 +275,7 @@ Scored **0–100%** with an S / A / B / C / D grade badge, on the same shape as 
 
 ### Esper Roster
 
-- **17 playable espers** (including both Zero variants merged), across S-Rank and A-Rank rarities.
+- **26 playable espers** (including both Zero variants merged), across S-Rank and A-Rank rarities.
 - Each esper has **name**, **Esper Type** (Cosmos / Incantation / Anima / Psyche / Lakshana / Chaos), **Arc Type** (Solid / Liquid / Gas / Plasma / Synthesis), and **combat roles** (Damage, Main DPS, Burst DPS, DoT, Survival, Shield, Healing, Buff, Control, DMG Boost, etc.).
 - Esper data is synced weekly from the [everness.info GraphQL API](https://everness.info/api/graphql) via a GitHub Action. Character avatar images come from the [NTE_Assets](https://github.com/Waifus-Grace/NTE_Assets) GitHub repository.
 
@@ -537,9 +537,9 @@ The tracker scores each Thief's equipped revelation cards **0–100%** based on 
 
 ### Combatant Roster
 
-- **39 playable combatants** (5★ and 4★) from Super Creative's roguelike deck-builder.
+- **40 playable combatants** (5★ and 4★) from Super Creative's roguelike deck-builder.
 - Each combatant has **name**, **class** (Striker / Vanguard / Ranger / Hunter / Psionic / Controller), and **attribute** (Passion / Order / Justice / Void / Instinct). Faction is carried in the catalog but not surfaced.
-- Combatants, Partners, and Memory Fragment sets are synced weekly from [Prydwen.gg](https://www.prydwen.gg/chaos-zero-nightmare/) via a GitHub Action; units Prydwen does not list yet come from hand-curated overlay seeds.
+- Combatants and Partners are synced weekly from [Game8](https://game8.co/games/Chaos-Zero-Nightmare) (with art from [Prydwen.gg](https://www.prydwen.gg/chaos-zero-nightmare/) where it has it); Memory Fragment sets from Prydwen.gg; units the source does not list yet come from hand-curated overlay seeds.
 
 ### Tracking Features
 
@@ -557,7 +557,7 @@ The Partner is the weapon analog — a gacha support unit assigned to one combat
 
 | Field              | Description                                                                                                                                                  |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Partner**        | Select the equipped Partner from the 50-Partner catalog (3★ / 4★ / 5★), filtered to the combatant's class. An equipped off-class Partner stays listed so a stored value is never hidden. |
+| **Partner**        | Select the equipped Partner from the 51-Partner catalog (3★ / 4★ / 5★), filtered to the combatant's class. An equipped off-class Partner stays listed so a stored value is never hidden. |
 | **Partner Level**  | Partner level (1–60).                                                                                                                                        |
 | **Manifest Ego**   | Partner duplicate rank 0–4, shown as **T0–T4**.                                                                                                              |
 

@@ -34,6 +34,8 @@ cp .env.template .env.local
 | `VITE_IMAGEKIT_URL_ENDPOINT` | (Optional) ImageKit URL endpoint for CDN image resolution |
 | `VITE_IMAGEKIT_PUBLIC_KEY`   | (Optional) ImageKit public key                            |
 
+The database schema is managed in the separate [`jonzone-supabase`](https://github.com/jchiam/jonzone-supabase) repo, which owns the Supabase project shared with tcg-tracker and toy-tracker. Schema changes go there; this repo holds no migrations.
+
 ### Running the Dev Server
 
 ```bash
@@ -178,7 +180,6 @@ src/
 ├── utils/             # Pure utility functions
 ├── types.ts           # Shared TypeScript interfaces
 └── App.tsx            # Router and app root
-supabase/migrations/   # Database schema migrations
 tests/                 # Playwright e2e test specs
 ```
 

@@ -539,7 +539,7 @@ The tracker scores each Thief's equipped revelation cards **0–100%** based on 
 
 - **40 playable combatants** (5★ and 4★) from Super Creative's roguelike deck-builder.
 - Each combatant has **name**, **class** (Striker / Vanguard / Ranger / Hunter / Psionic / Controller), and **attribute** (Passion / Order / Justice / Void / Instinct). Faction is carried in the catalog but not surfaced.
-- Combatants and Partners are synced weekly from [Game8](https://game8.co/games/Chaos-Zero-Nightmare). Combatant portraits and face crops come from [CZN Meta Decks](https://cznmetadecks.com/characters) (the game's own transparent art), Partner icons from [Prydwen.gg](https://www.prydwen.gg/chaos-zero-nightmare/) where it has them; Memory Fragment sets from Prydwen.gg; units the source does not list yet come from hand-curated overlay seeds.
+- Combatants and Partners are synced weekly from [CZN Meta Decks](https://cznmetadecks.com/characters), which publishes the game's own unit data and transparent art: combatant portraits and face crops, and Partner icons cut from the same art (older Partner icons came from [Prydwen.gg](https://www.prydwen.gg/chaos-zero-nightmare/)). Memory Fragment sets come from Prydwen.gg; units the source does not list yet come from hand-curated overlay seeds.
 
 ### Tracking Features
 

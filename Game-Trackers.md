@@ -419,6 +419,7 @@ Define an ordered ranking of ideal weapons for each operator:
 - Playable Phantom Thieves across 4-star and 5-star rarities.
 - Each Thief has **name**, **codename** (e.g. Panther), **Persona name** (e.g. Carmen), **role** (Prydwen's job taxonomy, e.g. Single-target / Navigator / Virtuoso), and **element** (e.g. Fire / Psychokinesis / Gun).
 - The catalog and Thief portraits are automatically synced from [Prydwen.gg](https://www.prydwen.gg/) via a weekly GitHub Action.
+- **Mindscape Core eligibility** (which Thieves have a Mindscape Core on the global server) comes from [Lufelnet](https://lufel.net)'s global character table in the same weekly run. Newly eligible Thieves are listed in the auto-PR for review against the patch notes.
 
 ### Tracking Features
 
@@ -426,7 +427,7 @@ Define an ordered ranking of ideal weapons for each operator:
 
 | Field         | Description                                 |
 | ------------- | ------------------------------------------- |
-| **Level**     | Track Thief level (1–80).                   |
+| **Level**     | Track Thief level (1–100). The live cap is 80, raised to 90 and 100 by Mindscape Core Advancement; a level above the Thief's cap is kept and flagged with ⚠, never clamped. |
 | **Awareness** | Duplicate rank (A0–A6), segmented buttons.  |
 
 Each field renders a compact stat chip on the card, colored along the shared investment gradient.
@@ -446,6 +447,14 @@ Edited via a two-option segmented row (**Lv8** / **Rose Lv10**). Stage 2 gates b
 | **Mindscape** | Ordered progression 0–2: `0` not started, `1` Outer half maxed, `2` Inner maxed (= whole tree; Inner gates behind Outer). |
 
 Edited via a two-option segmented row (**Outer** / **Inner**), identical in shape to Skill Progress.
+
+#### Mindscape Core
+
+| Field              | Description                                                                                                                              |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| **Mindscape Core** | Ordered progression 0–5: none, Activated, Advancement 1 (level cap 90), Advancement 2 (level cap 100), Amplification 1, Amplification 2. |
+
+Shown only for Thieves the catalog marks eligible. Edited via a five-rung cumulative row (**Act** / **Adv 1** / **Adv 2** / **Amp 1** / **Amp 2**, full stage names on hover). The card shows a `Core n` chip (`Core ✓` at Amplification 2) after the Mindscape chip. Lowering Core progress never changes the stored level.
 
 #### Weapon
 
@@ -506,11 +515,13 @@ The tracker scores each Thief's equipped revelation cards **0–100%** based on 
 
 - **Fuzzy search** by Thief name, codename, Persona name, role, or element.
 - **Sort** roster alphabetically, by level, or by revelation score.
-- Four **filter chips** in the roster toolbar, one per progression bottleneck, in the card summary's order:
-  - **🌹 Gated** — Thieves at the rose-gated skill stage (skills at Lv8, Rose Lv10 not yet done).
-  - **⚔ <5★** — Thieves whose equipped weapon rarity is below 5★.
-  - **MS ✗** — Thieves who have not completed the Outer Mindscape.
-  - **◈ Rev <5** — Thieves with open revelation slots (fewer than 5 cards equipped).
+- Five **filter facets** in the roster toolbar, one row per progression area, in the card summary's order:
+  - **Weapon** — **Sub-5★** (weapon rarity below 5★), **Under Lv 80** (weapon below Lv 80).
+  - **Mindscape** — **No Outer** (not started), **No Inner** (Outer done, Inner pending).
+  - **Core** — **Not activated** (eligible, Mindscape Core not started), **Unfinished** (eligible, Activated through Amplification 1). Thieves without a Mindscape Core never match.
+  - **Revelations** — **Open slots** (fewer than 5 cards equipped), **No build** (no revelation Target Build set).
+  - **Skills** — **Under Lv 8** (skills not started), **🌹 Rose-gated** (skills at Lv8, Rose Lv10 not yet done).
+- Mindscape, Core, and Skills chips are one-of-two within their row.
 - Active chips combine with **AND**. A single active chip shows its own empty message (e.g. "No thieves with open revelation slots."); two or more show "No thieves match the active filters." The chip row wraps onto extra lines on narrow screens.
 
 #### Persona Catalog

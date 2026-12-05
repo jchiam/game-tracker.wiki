@@ -196,10 +196,11 @@ interface AeParty {
 interface P5xTrackedThief extends P5xThief {
   dbId?: string;
   isFavorited: boolean;
-  level: number; // 1–80
+  level: number; // 1–100; live cap 80/90/100 derived from Mindscape Core (p5xLevelCap), never clamped to it
   awareness: number; // 0–6 (A0–A6 duplicate ranks)
   skillProgress: number; // 0 not started, 1 skills at the Lv8 incense cap, 2 rose-maxed past the gate to Lv10
   mindscapeProgress: number; // 0 not started, 1 Outer half maxed, 2 Inner maxed (Inner gates behind Outer)
+  mindscapeCoreProgress: number; // 0 none, 1 Activated, 2 Advancement 1, 3 Advancement 2, 4 Amplification 1, 5 Amplification 2
   weaponRarity: number; // 2–5 (required, defaults to 2)
   weaponLevel: number; // 1–80
   weaponForge: number; // 0–6
@@ -213,6 +214,8 @@ interface P5xTrackedThief extends P5xThief {
   revelationPreferences: P5xRevelationPreferences;
 }
 ```
+
+The catalog's `hasMindscapeCore` flag marks Thieves eligible for Mindscape Core. The level cap is derived, never stored: 80, then 90 at Advancement 1 and 100 at Advancement 2, for eligible Thieves only. DB columns: `mindscape_core_progress SMALLINT CHECK 0..5`, and `level` is bounded 1..100.
 
 **Equipped Revelation:**
 
@@ -450,9 +453,9 @@ Weekly GitHub Actions pull updated character data from community sources and reg
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Schedule**      | Weekly (Sunday 00:00 UTC), also manually triggerable via `workflow_dispatch`                                                                                                                                                                                                                                                                                       |
 | **Script**        | `scripts/update-p5x-data.mjs`                                                                                                                                                                                                                                                                                                                                      |
-| **Source**        | [Prydwen](https://www.prydwen.gg/persona-5x) — Gatsby page-data JSON endpoints (via the CloudFront origin): character list with codename, rarity, role, element; per-character detail pages for the Persona name and portrait image URLs. Thieves the origin lacks come from the hand-curated overlay seed `scripts/seeds/p5x-thieves.json` (full `P5xThief` shape + `imageSource` URL); upstream wins once the slug appears there.                                                                                                                          |
+| **Source**        | [Prydwen](https://www.prydwen.gg/persona-5x) — Gatsby page-data JSON endpoints (via the CloudFront origin): character list with codename, rarity, role, element; per-character detail pages for the Persona name and portrait image URLs. Thieves the origin lacks come from the hand-curated overlay seed `scripts/seeds/p5x-thieves.json` (full `P5xThief` shape + `imageSource` URL); upstream wins once the slug appears there.<br>[Lufelnet](https://lufel.net) — `hasMindscapeCore` from the global character table (`data/character_info_glb.js`, `has_innate: true`), scanned as text and **never evaluated**. Korean entry keys join to thief ids only through `scripts/seeds/p5x-lufel-pins.json`; an unpinned flag or a pin outside the catalog fails the run, and flags are add-only (`--allow-removals` to clear one). The KR table (`data/character_info.js`) is read as a report only: Thieves flagged in KR but not yet on global are printed so their pins can be written early.                                                                                                                          |
 | **Image Hosting** | [ImageKit](https://imagekit.io/) — thief portraits (256×256 webp) uploaded via ImageKit API. Supports `--reupload-all` and `--reupload-thieves` flags.                                                                                                                                                                                                             |
-| **Process**       | 1. Fetch the character list page-data.<br>2. Fetch each character's detail page-data for the Persona name and hashed image URL; download/resize/upload portraits missing from ImageKit.<br>3. Regenerate `src/data/persona-5-phantom-x/thieves.ts`.<br>4. Create a PR if changes are detected.                                                                     |
+| **Process**       | 1. Fetch the character list page-data.<br>2. Fetch each character's detail page-data for the Persona name and hashed image URL; download/resize/upload portraits missing from ImageKit.<br>3. Resolve Mindscape Core flags from Lufelnet (before any upload or codegen) and print the KR heads-up.<br>4. Regenerate `src/data/persona-5-phantom-x/thieves.ts`.<br>5. Create a PR if changes are detected; its body lists each Thief newly flagged with Mindscape Core.                                                                     |
 
 #### ZZZ Data Update (`update-zzz-data.yml`)
 

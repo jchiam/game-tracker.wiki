@@ -10,8 +10,8 @@ This page covers local development setup, testing, CI/CD pipelines, and contribu
 
 | Tool    | Version                    |
 | ------- | -------------------------- |
-| Node.js | v24 LTS (see `.nvmrc`)     |
-| npm     | Latest compatible with v24 |
+| Node.js | v26 LTS (see `.nvmrc`)     |
+| npm     | Latest compatible with v26 |
 
 ### Installation
 

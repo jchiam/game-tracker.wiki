@@ -144,7 +144,7 @@ The tracker automatically scores each character's build **0–100%**, shown as a
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | **Skills** | Aggregate progression 0–2: `0` not started, `1` all five combat skills at the base Lv. 11 cap, `2` pushed to Lv. 12 with Hamster Cage Passes. |
 
-Edited via a two-option segmented row (**Lv11** / **Pass Lv12**), the same shape as P5X's skill progress. Stage 1 is the **Pass-gated** state, shown as a 🐹 Gated chip on the card; stage 2 shows "Skills ✓"; untouched agents show no chip. Per-skill levels are not tracked. A **🐹 Gated** filter chip in the roster toolbar narrows the view to Pass-gated agents.
+Edited via a two-option segmented row (**Lv11** / **Pass Lv12**), the same shape as P5X's skill progress. The **Pass Lv12** option carries the in-game Hamster Cage Pass icon. Stage 1 is the **Pass-gated** state, shown as a **Gated** chip with the Hamster Cage Pass icon on the card (the icon's alt text names the item); stage 2 shows "Skills ✓"; untouched agents show no chip. Per-skill levels are not tracked. A **Pass-gated** filter chip (with the same icon) narrows the view to Pass-gated agents.
 
 #### W-Engine
 
@@ -207,7 +207,7 @@ Scored **0–100%** with an S / A / B / C / D grade badge, on the same shape as 
 
 - **Fuzzy search** by agent name, specialty, or attribute.
 - **Sort** roster alphabetically, by level, or by build score.
-- **🐹 Gated** filter chip — show only Pass-gated agents (see Skills).
+- **Pass-gated** filter chip — show only Pass-gated agents (see Skills).
 
 #### Party Management
 
@@ -265,7 +265,10 @@ Scored **0–100%** with an S / A / B / C / D grade badge, on the same shape as 
 
 - **Fuzzy search** by arcanist name, afflatus, or damage type.
 - **Sort** roster alphabetically or by level.
-- Two **filter chips** for item-gated progress: **💠 Resonating** — arcanists with resonance in progress (level 1–14, not yet 15); **🍽️ Amplifying** — arcanists with an equipped psychube below A5. Chips combine with AND and each has its own "no match" message.
+- Three **filter facets**:
+  - **Resonance** — **Not started** (level 0), **In progress** (level 1–14, not yet 15). One-of-two.
+  - **Euphoria** — **Not started**, **In progress** (stage 1–3). Only arcanists with Euphoria match. One-of-two.
+  - **Psychube** — **None equipped**, **Under Lv 60**, **Under A5**. **None equipped** is exclusive with the other two, which intersect freely.
 
 ---
 
@@ -438,15 +441,15 @@ Each field renders a compact stat chip on the card, colored along the shared inv
 | ------------------ | ---------------------------------------------------------------------------------------------------- |
 | **Skill Progress** | Ordered progression 0–2: `0` not started, `1` all skills at the Lv8 incense cap, `2` Rose Lv10 max. |
 
-Edited via a two-option segmented row (**Lv8** / **Rose Lv10**). Stage 2 gates behind stage 1 by construction — the ordered value makes invalid combinations unrepresentable (previously two coupled booleans). Stage 1 is the **rose-gated** state, shown as a 🌹 badge on the card; stage 2 shows "Skills ✓". A dedicated **🌹 Gated** filter chip in the roster toolbar narrows the view to only rose-gated Thieves.
+Edited via a two-option segmented row (**Lv8** / **Rose Lv10**). Stage 2 gates behind stage 1 by construction — the ordered value makes invalid combinations unrepresentable (previously two coupled booleans). Stage 1 is the **rose-gated** state (skills wait on Everlasting Incense, drawn in game as a golden rose), shown as a **Gated** chip with the Everlasting Incense icon on the card; stage 2 shows "Skills ✓". The **Skills · Rose-gated** filter chip (with the same icon) narrows the view to rose-gated Thieves.
 
 #### Mindscape
 
 | Field         | Description                                                                                                    |
 | ------------- | -------------------------------------------------------------------------------------------------------------- |
-| **Mindscape** | Ordered progression 0–2: `0` not started, `1` Outer half maxed, `2` Inner maxed (= whole tree; Inner gates behind Outer). |
+| **Mindscape** | Ordered progression 0–3: `0` not started, `1` Outer half maxed (Inner pending), `2` Inner common-material nodes done, waiting on the rare **Venus Gem** (Venus-gated), `3` whole tree maxed. Each stage gates behind the previous one. |
 
-Edited via a two-option segmented row (**Outer** / **Inner**), identical in shape to Skill Progress.
+Edited via a three-option segmented row (**Outer** / **Inner** / **Venus**); **Venus** carries the in-game Venus Gem icon. The card chip reads **MS O** at stage 1, **Gated** with the Venus Gem icon at stage 2, and **MS ✓** at stage 3, mirroring the Skills rose gate.
 
 #### Mindscape Core
 
@@ -517,12 +520,12 @@ The tracker scores each Thief's equipped revelation cards **0–100%** based on 
 - **Sort** roster alphabetically, by level, or by revelation score.
 - Five **filter facets** in the roster toolbar, one row per progression area, in the card summary's order:
   - **Weapon** — **Sub-5★** (weapon rarity below 5★), **Under Lv 80** (weapon below Lv 80).
-  - **Mindscape** — **No Outer** (not started), **No Inner** (Outer done, Inner pending).
+  - **Mindscape** — **No Outer** (not started), **Inner pending** (Outer done, Inner not started), **Venus-gated** (waiting on the Venus Gem, shown with its icon).
   - **Core** — **Not activated** (eligible, Mindscape Core not started), **Unfinished** (eligible, Activated through Amplification 1). Thieves without a Mindscape Core never match.
   - **Revelations** — **Open slots** (fewer than 5 cards equipped), **No build** (no revelation Target Build set).
-  - **Skills** — **Under Lv 8** (skills not started), **🌹 Rose-gated** (skills at Lv8, Rose Lv10 not yet done).
-- Mindscape, Core, and Skills chips are one-of-two within their row.
-- Active chips combine with **AND**. A single active chip shows its own empty message (e.g. "No thieves with open revelation slots."); two or more show "No thieves match the active filters." The chip row wraps onto extra lines on narrow screens.
+  - **Skills** — **Under Lv 8** (skills not started), **Rose-gated** (skills at Lv8, Rose Lv10 not yet done; shown with the Everlasting Incense icon).
+- Mindscape, Core, and Skills chips are one-of within their row.
+- Active chips combine with **AND**. A single active chip shows its own empty message (e.g. "No thieves with open revelation slots."); two or more show "No thieves match the active filters."
 
 #### Persona Catalog
 
@@ -625,6 +628,11 @@ Scored **0–100%** with an S / A / B / C / D grade badge, on the same shape as 
 
 - **Fuzzy search** by combatant name, class, or attribute.
 - **Sort** roster alphabetically, by level, or by build score.
+- **Filter facets**:
+  - **Level** — **Under Lv 60**, **Awakening** (Lv 60–61, Unconscious Awakening pending). One-of-two.
+  - **Not attained** — Potential not yet fully unlocked (a single chip).
+  - **Partner** — **None equipped**, **Under Lv 60**, **Off-build**. **None equipped** is exclusive with the other two, which intersect freely.
+  - **Fragments** — **Open slots**, **No build**.
 
 #### Party Management
 
@@ -726,16 +734,19 @@ Every tracker is either a **roster** (live-service gacha rosters — entities, b
 
 ### Filter Chips
 
-- Games declare a row of **filter chips** beneath the roster search (currently ZZZ, R1999, and P5X). Each chip is a predicate over the tracked entity — a progression or item-gate bottleneck.
+- Games declare **filter chips** as data (currently ZZZ, R1999, P5X, and CZN). Each chip is a predicate over the tracked entity — a progression or item-gate bottleneck. Chips may be grouped into labelled **facets**: a `one` facet is radio-style (one member at a time); an `any` facet toggles freely, except a chip marked **exclusive** (e.g. **None equipped**) clears its siblings and is cleared by them.
+- A **summary bar** under the roster search always shows a **Filters** button (with the active count), one removable **pill** per applied chip, and **Clear**. Removing a pill or clearing applies immediately.
+- **Filters** opens the **filter editor** dialog holding the facet matrix. Toggles there change only a draft — the roster behind the dialog does not move. The footer previews "{n} of {total} match" (respecting the search term) and offers **Reset** (clears the draft), **Cancel** (or Esc / backdrop; discards the draft), and **Apply** (commits the draft in one step). Opening or closing the editor never shifts the card grid. On screens 600px wide or narrower, facet labels stack above their chips.
+- Rare-item gate chips (P5X Rose-gated / Venus-gated, ZZZ Pass-gated) show the in-game item's icon in the editor, on summary pills, and on the matching card chip. Each game declares its gate items in a small table (`src/pages/<game>/gateItems.ts`, mirrored by `scripts/lib/<game>-items.mjs`); the data update script uploads the icons.
 - Active chips combine with **AND**. Each chip has its own tooltip and, when it is the only active chip, its own "no match" message; with two or more active the message is the generic "No {entities} match the active filters."
-- The chip row wraps onto extra lines on narrow toolbars, and takes the game's accent colour.
+- Chips take the game's accent colour.
 
 ### Projection Stability
 
 Editing a card never makes it jump or vanish under your hand:
 
-- Changes you make to the **projection** — a chip toggle, the search term, the sort mode — apply immediately.
-- Changes you make to an **entity** — a slider, a stepper, an equipment edit — are deferred. A card that no longer matches an active chip becomes a **held card**: it dims, desaturates, and wears a ghost tag naming the failed filter ("no longer matches 🐹 Gated"), but stays fully interactive. A held card that matches again simply returns to normal.
+- Changes you make to the **projection** — applying the filter editor, removing a summary pill, clearing filters, the search term, the sort mode — apply immediately. Toggles inside the open filter editor touch only its draft.
+- Changes you make to an **entity** — a slider, a stepper, an equipment edit — are deferred. A card that no longer matches an active chip becomes a **held card**: it dims, desaturates, and wears a ghost tag naming the first failed filter ("no longer matches Pass-gated", or "no longer matches Mindscape · No Outer" for a chip in a labelled facet), but stays fully interactive. A held card that matches again simply returns to normal.
 - The card is **released** — re-sorted or evicted with an exit animation — at a release point: committing the card's edit view (the ✓ collapse), closing an equipment editor modal, or toggling the favorite star (a completed intent, so it reorders instantly). Any projection change, view switch, or reload releases every card at once.
 
 ### Loading and Error States

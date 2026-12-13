@@ -151,6 +151,7 @@ All data update workflows:
 - Create a pull request if changes are detected.
 - Run with `contents: write` permissions to commit changes.
 - Share their plumbing (env loading, ImageKit init / exists / upload, `--reupload-*` flags, catalog diffing) through `scripts/lib/pipeline.mjs`; each script keeps only its game-specific fetching and codegen.
+- Gate item icons (P5X, ZZZ) go through `scripts/lib/item-icons.mjs` (render, `/assets/{game}/items/{id}.webp` path, warn-only upload, `--reupload-items`). Each game's icon table (`scripts/lib/<game>-items.mjs`) must match the app's `src/pages/<game>/gateItems.ts`; `scripts/lib/gate-items.contract.test.mjs` keeps the two in step.
 
 ### Dependabot
 

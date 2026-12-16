@@ -350,6 +350,32 @@ Unlike the ZZZ 4-piece / 2-piece suit picks, the target is one ordered **composi
 
 **Party:** Uses the shared `Party` / `PartyMember` interfaces with 3-combatant teams (`slotIndex` 0–2). Parties carry `tier` and `isFavorited`; there is no companion slot.
 
+#### Silver Palace
+
+**Tracked Character** — extends the static `SpCharacter` definition:
+
+```typescript
+interface SpTrackedCharacter extends SpCharacter {
+  dbId?: string;
+  isFavorited: boolean;
+  level: number; // 1–80
+  psyche: number; // 0–6 duplicate rank, shown as P0–P6
+  avatarVariant: string | null; // id of the chosen portrait (SpCharacter.variants); null or a stale id resolves to the first variant
+  motiveId: string | null; // catalog id of the equipped Motive (from motives.ts), a hand-assigned kebab slug
+  motiveLevel: number; // 1–80
+  motiveRank: number; // 1–5 refinement rank, shown as R1–R5
+  motivePreferences: string[]; // ordered ALL_SP_MOTIVES ids, highest priority first, no duplicates
+}
+```
+
+The **Motive** is the weapon analog and the twin of the CZN Partner: columns on the character row plus an atomic `TEXT[]` ranking. A Motive's passive is active only while its Identity equals the character's, so the picker and the preference options offer same-Identity Motives only (an equipped off-Identity Motive stays listed). The ranges live in `src/hooks/silver-palace/characterLimits.ts` and are mirrored by CHECK constraints on `sp_tracked_characters`.
+
+**Avatar variants.** A catalog character may carry `variants` (id, label, image); the Detective has `male` and `female`. The tracked row stores only the chosen id, and `resolveCharacterImage` (`src/pages/silver-palace/components/characterImage.ts`) turns it into the portrait for the card and the party views.
+
+**Catalog ids are frozen.** Character and Motive ids are hand-assigned in the seeds, never derived from a name by code, and tracked rows key on them. A rename in the game changes `name`, never `id`.
+
+**Party:** Uses the shared `Party` / `PartyMember` interfaces with the default 4-character party (`slotIndex` 0–3). Parties carry `tier` and `isFavorited`; there is no companion slot.
+
 #### Digimon Virtual Pets
 
 The first **collection-modality** tracker: the tracked entity is a physical **product** (one release), its colourways and regional editions are **variants**, and per-variant state is a count of physical **copies** per **condition**. There are no parties or equipment; the second view is a Completion view.
@@ -405,7 +431,7 @@ Character/arcanist rosters, relic sets, and reference data are stored as **stati
 
 ### Automated Data Updates
 
-Weekly GitHub Actions pull updated character data from community sources and regenerate the static data files.
+Weekly GitHub Actions pull updated character data from community sources and regenerate the static data files. Two catalogs are curated instead and have no upstream to poll: Digimon (manual-dispatch workflow) and Silver Palace (no workflow).
 
 #### HSR Data Update (`update-hsr-data.yml`)
 
@@ -476,6 +502,18 @@ Weekly GitHub Actions pull updated character data from community sources and reg
 | **Sources**       | 1. [CZN Meta Decks](https://cznmetadecks.com/characters) — the combatant and Partner lists, taxonomy, and art. The game's own unit catalogs (`catalog/v2/en/combatants.<hash>.json`, `partners.<hash>.json` on `cdn.czndecksmeta.com`, keyed by the game's character id) are located through the characters page every run. Combatants are emitted when the catalog marks them `released`; the Partner catalog has no such flag, so `scripts/seeds/czn-partner-holds.json` withholds unreleased Partners by `charId` and the auto-PR lists every added unit for review. Internal names map to display spelling (`knight` → Vanguard, `EGO_NARCISSISM` → Justice, `iron_rain` → Ironrain). Ids are the kebab-case name slug; `scripts/seeds/czn-id-pins.json` pins a `charId` to its committed id where the game spells a name differently (`Lillian → lilian`), and a run that would drop a committed combatant, Partner, or set id aborts unless `--allow-removals`. The catalog lists no combatant faction, so committed factions carry forward. Each unit's 804×924 transparent portrait and 124² face icon are keyed by the same id; `scripts/seeds/czn-art-overrides.json` sets a combatant's face box by hand.<br>2. [Prydwen.gg](https://www.prydwen.gg/chaos-zero-nightmare/) via its CloudFront origin (the public host blocks generic fetchers; the origin stopped receiving builds in May 2026) — Memory Fragment sets only, from the memory-fragments page's webpack component chunk, located each run through `webpack.stats.json` and parsed by regex — downloaded JavaScript is **never evaluated**.<br>3. Overlay seeds `scripts/seeds/czn-combatants.json`, `czn-partners.json`, `czn-fragment-sets.json` — hand-curated entries the upstream source lacks. Each carries the catalog shape plus `imageSource` and a `note`; an entry's `id` must be the kebab-case name slug the script would mint so tracked rows survive the hand-off, and the run warns once upstream covers it. Unreleased units are never seeded with guessed taxonomy.<br>Game8 is not a source: its AWS WAF bot challenge blocks GitHub-hosted runners, so the weekly workflow could not run while it supplied the lists (until December 2026). |
 | **Image Hosting** | [ImageKit](https://imagekit.io/) — combatant portraits under `chaos_zero_nightmare/combatants` (the Meta Decks portrait with its transparent margin trimmed, so the app's default mugshot transform frames it) and square face crops under `chaos_zero_nightmare/combatant_faces` (≤256 px, cut from the portrait where the game's face icon matches it, shown in party slots through `getCznCombatantFaceUrl`), Partner icons under `chaos_zero_nightmare/partners` (the same face crop of the Partner's portrait; icons uploaded before December 2026 are Prydwen's and are kept), set icons under `chaos_zero_nightmare/fragment_sets` (60², the largest Prydwen serves). Supports `--reupload-all`, `--reupload-combatants` (portraits and faces), `--reupload-combatant-faces`, `--reupload-partners`, `--reupload-fragment-sets`. A reupload keeps the same path, so purge the ImageKit cache for the affected URLs afterwards. |
 | **Process**       | 1. Fetch combatants, Partners, and sets; validate the three seeds and merge them after the fetched lists (upstream wins on an id collision).<br>2. Download/upload the three asset classes missing from ImageKit.<br>3. Regenerate `src/data/chaos-zero-nightmare/combatants.ts`, `partners.ts`, and `fragment_sets.ts` (the slot model in `fragments.ts` and the card short names in `fragment_set_short_names.ts` are hand-maintained and never generated).<br>4. Create a PR if changes are detected.                                                                                                                                                                                                                                                                                                                                                                                                       |
+
+#### Silver Palace Data Update (no workflow)
+
+The Silver Palace catalogs are **curated, not fetched**, like the Digimon catalog, and there is no workflow at all: the script is run by hand after a seed edit.
+
+| Aspect            | Detail |
+| ----------------- | ------ |
+| **Schedule**      | None. Run `node scripts/update-sp-data.mjs` locally after editing a seed. |
+| **Script**        | `scripts/update-sp-data.mjs`, with the seed validators and the removal guard in `scripts/lib/sp-seeds.mjs` and the crop and webp step in `scripts/lib/sp-art.mjs` |
+| **Sources**       | 1. `scripts/seeds/sp-characters.json` and `scripts/seeds/sp-motives.json`, the hand-authored source of truth (20 characters, 71 Motives at launch). Each entry carries its frozen `id`, its taxonomy, an `imageSource` URL, and for a character a crop box and optional `variants`.<br>2. Launch data was read by a person from [Prydwen.gg](https://www.prydwen.gg/silver-palace/) and cross-checked against the Silver Palace Fandom wiki and silverpalacegame.wiki. **No script fetches Prydwen**: it answers scripts with a bot challenge.<br>3. [silverpalacegame.wiki](https://silverpalacegame.wiki/), the one image host the seeds name; the script downloads only each entry's `imageSource`. |
+| **Image Hosting** | [ImageKit](https://imagekit.io/): character portraits and variants under `silver_palace/characters` (`{id}.webp`, `{id}--{variantId}.webp`; cropped to the seed's box so the head sits at the top) and Motive art under `silver_palace/motives`. Supports `--reupload-all`, `--reupload-characters`, `--reupload-motives`. |
+| **Process**       | 1. Validate both seeds (unique kebab-case ids, required fields, rarity ranges, https image sources, crop boxes, avatar variants).<br>2. Compare the seed ids with the committed catalogs and abort if one is missing, unless `--allow-removals` is passed.<br>3. Regenerate `src/data/silver-palace/characters.ts` and `motives.ts` (rarity descending, then name).<br>4. Crop, convert to webp, and upload the images missing from ImageKit (skipped without ImageKit keys). |
 
 #### Digimon Data Update (`update-dgm-data.yml`)
 
@@ -567,4 +605,5 @@ Content Security Policy and other security headers are configured in `vercel.jso
 | **Arknights: Endfield**   | Operator portraits served via **ImageKit**. Sourced from [Prydwen.gg](https://www.prydwen.gg/) and uploaded by the data update workflow (`scripts/update-ae-data.mjs`). Falls back to local paths when ImageKit is not configured.    |
 | **Persona 5: The Phantom X** | Thief portraits and gate item icons (Everlasting Incense, Venus Gem) served via **ImageKit**. Sourced from [Prydwen.gg](https://www.prydwen.gg/) and uploaded by the data update workflow (`scripts/update-p5x-data.mjs`). Falls back to local paths when ImageKit is not configured. |
 | **Zenless Zone Zero**     | Agent portraits, Drive Disc suit icons, W-Engine icons, Bangboo icons, and the Hamster Cage Pass gate item icon served via **ImageKit**. Sourced from the Enka.Network store / CDN and the HoyoLab wiki (Bangboos, reconciled with the ZZZ Fandom wiki) and uploaded by `scripts/update-zzz-data.mjs`. Falls back to local paths when ImageKit is not configured. |
+| **Silver Palace**         | Character portraits (with the Detective's two variants) and Motive art served via **ImageKit** under `silver_palace/characters` and `silver_palace/motives`. Sourced from [silverpalacegame.wiki](https://silverpalacegame.wiki/) URLs named in the curated seeds, cropped and converted to webp by `scripts/update-sp-data.mjs`. Small avatars use a fixed top-square crop (`getSpCharacterAvatarUrl`) because face detection often misses the painted portraits. Falls back to local paths when ImageKit is not configured. |
 | **Digimon Virtual Pets**  | Variant (device) images served via **ImageKit** under `/digimon/devices/{variantId}.webp`. Sourced from [Wikimon](https://wikimon.net/) file pages named in the curated seed and uploaded by `scripts/update-dgm-data.mjs`; variants with no sourced image fall back to their local path. |

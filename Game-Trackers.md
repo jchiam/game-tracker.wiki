@@ -1,6 +1,6 @@
 # Game Trackers
 
-This page details the features of each tracker available in The JonZone Tracker: the seven live-service rosters — **Honkai: Star Rail**, **Zenless Zone Zero**, **Reverse: 1999**, **Persona 5: The Phantom X**, **Arknights: Endfield**, **Neverness to Everness**, and **Chaos Zero Nightmare** — and the **Digimon Virtual Pets** collection tracker.
+This page details the features of each tracker available in The JonZone Tracker: the eight live-service rosters — **Honkai: Star Rail**, **Zenless Zone Zero**, **Reverse: 1999**, **Persona 5: The Phantom X**, **Arknights: Endfield**, **Neverness to Everness**, **Chaos Zero Nightmare**, and **Silver Palace** — and the **Digimon Virtual Pets** collection tracker.
 
 ---
 
@@ -639,6 +639,60 @@ Scored **0–100%** with an S / A / B / C / D grade badge, on the same shape as 
 - **Create, edit, and delete** named parties.
 - Each party holds **3 combatants** (Combatant 1–3) with assigned slot positions.
 - Party slots and the combatant picker show a **face crop** of each combatant rather than the full-body roster portrait.
+- Parties support custom **names**, **notes**, **tier** ratings, and a **favorite** toggle.
+- Parties are stored per user profile in the database.
+
+---
+
+## Silver Palace
+
+**Route:** `/silver-palace`
+
+### Character Roster
+
+- **20 playable characters** (5★ and 4★) from Elementa's detective action RPG, as of launch.
+- Each character has **name**, **Reactor Attribute** (Ignis / Glacies / Fulmen / Gravitas / Radiatio / Alba / Ferrugo), and **Identity** (Hero / Guardian / Outlaw / Victim / Saviour / Witness). Combat Style is carried in the catalog but not surfaced.
+- The catalog is **curated, not fetched**: characters and Motives are entered by hand in seed files and the catalog is generated from them (see [Data Architecture](Data-Architecture#silver-palace-data-update-no-workflow)). A new character or Motive ships as a normal PR that edits the seed.
+- The **Detective** is one roster entry with two portraits. An **Avatar** control on the card (Male / Female) chooses which one the card, the party slot, and the party picker show. It appears only on a character that has more than one portrait, and it has no "none" option: until a choice is made, the first portrait is shown.
+
+### Tracking Features
+
+#### Level & Progression
+
+| Field      | Description                              |
+| ---------- | ---------------------------------------- |
+| **Level**  | Character level (1–80).                  |
+| **Psyche** | Duplicate rank 0–6, shown as **P0–P6**.  |
+
+#### Motive
+
+The Motive is the weapon analog: one Motive per character, whose passive is active only while the Motive's Identity matches the character's.
+
+| Field            | Description                                                                                                                                                                              |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Motive**       | Select the equipped Motive from the 71-Motive catalog (3★ / 4★ / 5★), filtered to the character's Identity. An equipped off-Identity Motive stays listed so a stored value is never hidden. |
+| **Motive Level** | Motive level (1–80).                                                                                                                                                                     |
+| **Rank**         | Motive refinement rank 1–5, shown as **R1–R5**.                                                                                                                                          |
+
+**Preferred Motives** is a ranked list edited inline on the card (the same Identity-filtered options as the equip picker), and the card's Motive line carries a **match badge** (`#1`, `#2`, … or `Off-build`) for the equipped Motive's rank in that list.
+
+There is no gear tracking and no build score yet; both wait for a later phase.
+
+#### Favorites
+
+- Pin characters as **favorites** to keep them at the top of the roster list.
+
+#### Search & Sort
+
+- **Fuzzy search** by character name, Reactor Attribute, or Identity.
+- **Sort** roster alphabetically or by level (highest first).
+- No filter chips yet.
+
+#### Party Management
+
+- **Create, edit, and delete** named parties.
+- Each party holds **4 characters** with assigned slot positions.
+- Party slots and the character picker show the portrait chosen with the Avatar control.
 - Parties support custom **names**, **notes**, **tier** ratings, and a **favorite** toggle.
 - Parties are stored per user profile in the database.
 

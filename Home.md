@@ -1,6 +1,6 @@
 # Home
 
-**The JonZone Tracker** is a web application for tracking game progress in **Honkai: Star Rail**, **Zenless Zone Zero**, **Reverse: 1999**, **Persona 5: The Phantom X**, **Arknights: Endfield**, **Neverness to Everness**, and **Chaos Zero Nightmare**, plus a **Digimon Virtual Pets** collection tracker. It provides character roster management, equipment tracking, build optimization, party planning, and physical-collection completion — all backed by a Supabase PostgreSQL database and authenticated via Google Sign-In.
+**The JonZone Tracker** is a web application for tracking game progress in **Honkai: Star Rail**, **Zenless Zone Zero**, **Reverse: 1999**, **Persona 5: The Phantom X**, **Arknights: Endfield**, **Neverness to Everness**, **Chaos Zero Nightmare**, and **Silver Palace**, plus a **Digimon Virtual Pets** collection tracker. It provides character roster management, equipment tracking, build optimization, party planning, and physical-collection completion — all backed by a Supabase PostgreSQL database and authenticated via Google Sign-In.
 
 - **Source:** [github.com/jchiam/game-tracker](https://github.com/jchiam/game-tracker)
 
@@ -17,6 +17,7 @@ Trackers come in two **modalities**: _roster_ trackers follow a live-service gac
 | [Arknights: Endfield](https://endfield.gryphline.com/) | Hypergryph             | Roster     | `/arknights-endfield`    |
 | [Neverness to Everness](https://n2e.hottastudio.com/)  | Hotta Studio           | Roster     | `/neverness-to-everness` |
 | Chaos Zero Nightmare                                   | Super Creative         | Roster     | `/chaos-zero-nightmare`  |
+| Silver Palace                                          | Elementa               | Roster     | `/silver-palace`         |
 | [Digimon Virtual Pets](https://digimon.net/)           | Bandai                 | Collection | `/digimon`               |
 
 ## Tech Stack
@@ -48,6 +49,7 @@ src/
 │   ├── arknights-endfield/      # Endfield tracker
 │   ├── neverness-to-everness/   # N2E tracker
 │   ├── chaos-zero-nightmare/    # CZN tracker
+│   ├── silver-palace/           # Silver Palace tracker
 │   └── digimon/                 # Digimon Virtual Pets collection tracker
 ├── services/          # Supabase CRUD operations per game (config adapters over rosterPersistence.ts)
 ├── data/              # Static TypeScript data (characters, relics, products, etc.)
@@ -71,11 +73,11 @@ Games are registered once in `src/lib/games.ts` — a single registry entry per 
 - **Lazy-loaded pages** — Game pages are code-split and loaded on demand.
 - **Debounced saves** — Changes are batched and saved after 1 second of inactivity, reducing database writes.
 - **Row Level Security** — Supabase RLS ensures users can only access their own data.
-- **Automated data updates** — Weekly GitHub Actions pull latest character rosters from community data sources.
+- **Automated data updates** — Weekly GitHub Actions pull latest character rosters from community data sources. Silver Palace and Digimon are the exceptions: their catalogs are generated from curated seeds, by hand.
 - **Build scoring** — HSR (relics + ranked light cone preferences), ZZZ (drive discs + ranked W-Engine preferences), CZN (memory fragments + ranked Partner preferences), N2E (cartridges), and P5X (revelation cards) trackers score equipped gear against user-defined preferences (0–100%), measured against the best legal item the game rules allow.
 - **Filter chips** — Per-game chips narrow the roster to characters needing work (e.g. P5X Sub-5★ / Venus-gated / Rose-gated, ZZZ Pass-gated, R1999 Resonance · In progress, CZN Partner · Off-build). Chips are declared as data, grouped into facets, edited in a batched **Filters** dialog (Apply / Cancel, with a live match count), and AND-composed by the shared roster view; rare-item gate chips carry the in-game item icon.
 - **Projection stability** — Editing a card never evicts or reorders it mid-gesture; a card that stops matching an active filter is held (dimmed, tagged "no longer matches …") until the edit commits.
-- **Party management** — Create and name parties of up to 4 characters (ZZZ parties hold 3 agents plus a Bangboo companion; CZN parties hold 3 combatants; P5X uses an 8-slot model: Wonder + 3 personas + 3 phantom thieves + 1 navigator).
+- **Party management** — Create and name parties of up to 4 characters (ZZZ parties hold 3 agents plus a Bangboo companion; CZN parties hold 3 combatants; Silver Palace parties hold 4 characters; P5X uses an 8-slot model: Wonder + 3 personas + 3 phantom thieves + 1 navigator).
 - **Collection tracking** — The Digimon Virtual Pets tracker follows physical devices per product and variant, with copies per condition, per-device game-progress checklists, and a Completion view.
 - **Loading and error states** — Every loading surface uses a shared animated indicator; failed loads and saves render an error surface with a retry action, never an empty roster.
 

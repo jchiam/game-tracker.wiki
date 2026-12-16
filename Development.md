@@ -145,6 +145,8 @@ Deployment is not a CI job: Vercel's Git integration deploys on push to `main` i
 | `update-czn-data.yml`   | Weekly (Sunday 02:00 UTC) | Pulls the latest CZN combatant and Partner lists, taxonomy, portraits, and face icons from CZN Meta Decks (the game's own unit catalogs; unreleased Partners withheld by `scripts/seeds/czn-partner-holds.json`) and Memory Fragment set data from Prydwen.gg's CloudFront origin (a regex-parsed webpack chunk — never evaluated), merges the hand-curated overlay seeds in `scripts/seeds/czn-*.json`, uploads portraits, face crops, and icons to ImageKit, regenerates static data files; the auto-PR lists every added unit |
 | `update-dgm-data.yml`   | Manual dispatch only      | Regenerates the Digimon product catalog from the curated seed `scripts/seeds/dgm-products.json` and the per-product progress guides in `scripts/seeds/dgm-guides/`, resolving variant images through the Wikimon API and uploading them to ImageKit. No upstream to poll — the seed is edited by hand; `node scripts/update-dgm-data.mjs --sync-wikimon` prints a drift report against Wikimon and writes nothing |
 
+Silver Palace has no data workflow: its catalogs are generated from the curated seeds `scripts/seeds/sp-characters.json` and `sp-motives.json` by running `node scripts/update-sp-data.mjs` by hand (see [Data Architecture](Data-Architecture#silver-palace-data-update-no-workflow)).
+
 All data update workflows:
 
 - Can be manually triggered via `workflow_dispatch`.
@@ -170,7 +172,7 @@ GitHub's CodeQL scanning is enabled for security analysis of the codebase.
 ```
 .github/workflows/     # CI/CD pipelines
 public/                # Static assets (images, favicon)
-scripts/               # Data update scripts (update-{hsr,zzz,r1999,p5x,ae,n2e,czn,dgm}-data.mjs), shared pipeline (lib/pipeline.mjs), overlay seeds for P5X / CZN + curated Digimon seed + guides (seeds/)
+scripts/               # Data update scripts (update-{hsr,zzz,r1999,p5x,ae,n2e,czn,sp,dgm}-data.mjs), shared pipeline (lib/pipeline.mjs), overlay seeds for P5X / CZN + curated Silver Palace seeds + curated Digimon seed + guides (seeds/)
 src/
 ├── components/        # Shared UI components
 ├── hooks/             # React hooks (auth, debounced saves, per-game)

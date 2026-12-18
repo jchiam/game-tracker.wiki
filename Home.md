@@ -54,6 +54,7 @@ src/
 ├── services/          # Supabase CRUD operations per game (config adapters over rosterPersistence.ts)
 ├── data/              # Static TypeScript data (characters, relics, products, etc.)
 ├── lib/               # Supabase client, ImageKit utilities, game registry (games.ts), modality registry (modalities.ts)
+├── config/            # Cross-game tuning values (thresholds.ts: equipment pass grade)
 ├── utils/             # Pure utility functions (relic / disc / cartridge / revelation scoring, build priority, etc.)
 └── types.ts           # Shared TypeScript interfaces
 ```
@@ -78,7 +79,8 @@ Games are registered once in `src/lib/games.ts` — a single registry entry per 
 - **Filter chips** — Per-game chips narrow the roster to characters needing work (e.g. P5X Sub-5★ / Venus-gated / Rose-gated, ZZZ Pass-gated, R1999 Resonance · In progress, CZN Partner · Off-build). Chips are declared as data, grouped into facets, edited in a batched **Filters** dialog (Apply / Cancel, with a live match count), and AND-composed by the shared roster view; rare-item gate chips carry the in-game item icon.
 - **Projection stability** — Editing a card never evicts or reorders it mid-gesture; a card that stops matching an active filter is held (dimmed, tagged "no longer matches …") until the edit commits.
 - **Party management** — Create and name parties of up to 4 characters (ZZZ parties hold 3 agents plus a Bangboo companion; CZN parties hold 3 combatants; Silver Palace parties hold 4 characters; P5X uses an 8-slot model: Wonder + 3 personas + 3 phantom thieves + 1 navigator).
-- **Build priority** — Every roster tracker has a **Priority** tab: a read-only to-do list of party members that still have unfinished investment, ordered by their best party tier and then by fewest open gaps. Tapping a row opens that character in the roster with its card expanded for editing.
+- **Build priority** — Every roster tracker has a **Priority** tab: a read-only to-do list of party members that still have unfinished investment, ordered by their best party tier and then by fewest open gaps. Tapping a row opens that character in the roster with its card expanded for editing. A build score stops counting as unfinished at grade A.
+- **Grind Brief** — The roster landing view opens with a **Grind Next** strip: the top three party members with something farmable today, skipping gaps blocked on a missing item.
 - **Collection tracking** — The Digimon Virtual Pets tracker follows physical devices per product and variant, with copies per condition, per-device game-progress checklists, and a Completion view.
 - **Loading and error states** — Every loading surface uses a shared animated indicator; failed loads and saves render an error surface with a retry action, never an empty roster.
 

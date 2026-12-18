@@ -676,7 +676,16 @@ The Motive is the weapon analog: one Motive per character, whose passive is acti
 
 **Preferred Motives** is a ranked list edited inline on the card (the same Identity-filtered options as the equip picker), and the card's Motive line carries a **match badge** (`#1`, `#2`, … or `Off-build`) for the equipped Motive's rank in that list.
 
-There is no gear tracking and no build score yet; both wait for a later phase.
+#### Implements
+
+Implements are the gear: four slots (**Head**, **Neck**, **Secondary Weapon**, **Accessory**), each holding a piece from one of 17 Implement sets. A piece's stats are fixed by its set and slot, so only the set is tracked per slot. The set bonus needs all four pieces of one set.
+
+- The card shows a **slot grid** of the four set icons and a **digest** of the equipped sets by short name and count.
+- Tapping a slot opens the **Implement editor** on that slot: a set picker per slot, and **Set Fill**, which equips one preferred set in all four slots at once.
+- **Preferred Sets** is a ranked list, and **Build Comments** holds free-text notes.
+- The card carries a **match badge** against the preferred list: `#1`, `#2`, … when all four slots hold a preferred set, `Off-build` when they hold a complete set that is not preferred, and a partial count otherwise. With no preferred sets there is no badge.
+
+There is no build score: an Implement has no rolled stats to grade.
 
 #### Favorites
 
@@ -812,11 +821,21 @@ Every roster tracker (all eight live-service games, not Digimon) has a third tab
 - **Gaps** — each game declares the investments that count as unfinished, such as level, skills, equipment equipped, equipment level, and equipment build score. Each open gap shows as a chip with the current value. An empty equipment slot counts as one gap, not also as its level.
 - **Never a gap** — ranks raised by duplicate copies, for the character (portrait, eidolon-style ranks, mindscape, ego, psyche, awareness, awakening) and for its equipment (superimposition, phase, forge, rank, amplification).
 - **Item-gated rungs are gaps** — a skill or mindscape rung waiting on a rare item (P5X Everlasting Incense / Venus Gem, ZZZ Hamster Cage Pass) stays open and its chip carries the item icon, so you can see it cannot be farmed today.
-- **Build score** — in the five scoring games (HSR, ZZZ, CZN, N2E, P5X) the score gap stays open until the build grades **S**. A character with no build preferences has no score gap.
+- **Build score** — in the five scoring games (HSR, ZZZ, CZN, N2E, P5X) the score gap stays open until the build grades **A** (70 or more), the **equipment pass grade**. Gear at A or S is good enough and is no longer called out; the score badge on the card still shows the real grade. A character with no build preferences has no score gap. The pass grade is one setting for every game, `EQUIPMENT_SCORE_PASS_GRADE` in `src/config/thresholds.ts`.
+- **Silver Palace sets** — Silver Palace has no build score. Its Implements gap is open while a slot is empty, and its set gap is open until all four slots hold the first preferred set. The pass grade does not apply to it.
 - **Two targets stop short of the maximum** — CZN level closes at the base cap of 60 (the last two levels come from Unconscious Awakening), and R1999 resonance closes at 10, the recommended stop.
 - **Order** — by tier, then fewest open gaps first (closest to done), then favorites, then name. Each row shows its rank, portrait, name, gap chips, and the parties that gave it its tier.
 - **Read-only** — the view edits nothing. Tapping a row switches to the Roster view with the search set to that character's name; its card appears collapsed and then expands into edit mode on its own. Collapse it and it stays collapsed.
 - **Empty states** — with no parties yet the view says to create one in the Lineups tab; when every party member is finished it says there is nothing left to build.
+
+### Grind Brief
+
+The roster landing view of every roster tracker opens with a **Grind Next** strip above the cards: up to three party members to farm for next, so the answer is visible without opening the Priority tab.
+
+- **Farmable gaps only** — each open gap has a kind. **Finite** gaps end at a known target (levels, skills, filling slots). **RNG** gaps are farmable but open-ended (a build score below the pass grade, the Silver Palace set). **Blocked** gaps cannot be farmed today: nothing equipped in a slot, or a rung waiting on a rare gate item. The brief drops blocked gaps, and drops a character whose gaps are all blocked. The Priority tab still lists them.
+- **Order** — by priority tier, then characters with finite work before those with only RNG work, then fewest farmable gaps, then favorites, then name.
+- **Rows** — each row shows the tier, portrait, name, and farmable gap chips. Tapping a row opens that character's card for editing, as a Priority row does. **All priorities** switches to the Priority tab.
+- **When it hides** — under a search term or an active filter, in the other views, and while parties are loading or failed to load. With no parties, or nothing farmable, it shows nothing.
 
 ### Loading and Error States
 

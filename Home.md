@@ -54,7 +54,7 @@ src/
 ├── services/          # Supabase CRUD operations per game (config adapters over rosterPersistence.ts)
 ├── data/              # Static TypeScript data (characters, relics, products, etc.)
 ├── lib/               # Supabase client, ImageKit utilities, game registry (games.ts), modality registry (modalities.ts)
-├── utils/             # Pure utility functions (relic / disc / cartridge / revelation scoring, etc.)
+├── utils/             # Pure utility functions (relic / disc / cartridge / revelation scoring, build priority, etc.)
 └── types.ts           # Shared TypeScript interfaces
 ```
 
@@ -62,9 +62,9 @@ Each game tracker follows the same architectural pattern:
 
 1. **Static data** in `src/data/<game>/` — character rosters, relic sets, etc.
 2. **Service layer** in `src/services/<game>/` — CRUD operations against Supabase.
-3. **Custom hook** in `src/hooks/<game>/` — Manages React state, DB sync, exposes operations. The roster and party hooks delegate their shared lifecycle (load, optimistic add/remove with rollback, debounced saves, search/sort) to the generic `useRoster` and `useParties` base hooks in `src/hooks/`, layering on each game's typed field updaters.
-4. **Page component** in `src/pages/<game>/` — Renders UI, passes data to card components. View state (Roster ⇄ second-view switch, search, sort, filter chips, add-modal, the filtered roster) comes from the shared `useRosterView` hook; the page passes only its game-specific config (sort modes, chip list, placeholders).
-5. **Card components** in `src/pages/<game>/components/` — Character cards, modals, etc. The Lineups (parties) tab is a thin per-game config adapter over the shared `PartiesView` module in `src/components/parties/`, which owns the party grid, cards, and editor for every game. The Digimon tracker's second view is a Completion view instead of Lineups.
+3. **Custom hook** in `src/hooks/<game>/` — Manages React state, DB sync, exposes operations. Level and rung caps live beside it in a limits module (`src/hooks/<game>/*Limits.ts`), shared by the hook's clamps, the card's controls, and the game's gap rules. The roster and party hooks delegate their shared lifecycle (load, optimistic add/remove with rollback, debounced saves, search/sort) to the generic `useRoster` and `useParties` base hooks in `src/hooks/`, layering on each game's typed field updaters.
+4. **Page component** in `src/pages/<game>/` — Renders UI, passes data to card components. View state (the Roster / second / third view switch, search, sort, filter chips, add-modal, the filtered roster, opening an entity from another view) comes from the shared `useRosterView` hook; the page passes only its game-specific config (sort modes, chip list, placeholders).
+5. **Card components** in `src/pages/<game>/components/` — Character cards, modals, etc. The Lineups (parties) tab is a thin per-game config adapter over the shared `PartiesView` module in `src/components/parties/`, which owns the party grid, cards, and editor for every game. The Digimon tracker's second view is a Completion view instead of Lineups. Roster trackers add a third view, **Priority**: the shared `PriorityView` in `src/components/priority/`, configured by each game's gap rules in `src/pages/<game>/priorityGaps.ts`.
 
 Games are registered once in `src/lib/games.ts` — a single registry entry per game supplies the route, the GameSwitcher dropdown entry, the selection-page card, and the tracker modality (`roster` or `collection`, defined in `src/lib/modalities.ts`) that decides which home-page section and switcher group the game appears in.
 
@@ -78,6 +78,7 @@ Games are registered once in `src/lib/games.ts` — a single registry entry per 
 - **Filter chips** — Per-game chips narrow the roster to characters needing work (e.g. P5X Sub-5★ / Venus-gated / Rose-gated, ZZZ Pass-gated, R1999 Resonance · In progress, CZN Partner · Off-build). Chips are declared as data, grouped into facets, edited in a batched **Filters** dialog (Apply / Cancel, with a live match count), and AND-composed by the shared roster view; rare-item gate chips carry the in-game item icon.
 - **Projection stability** — Editing a card never evicts or reorders it mid-gesture; a card that stops matching an active filter is held (dimmed, tagged "no longer matches …") until the edit commits.
 - **Party management** — Create and name parties of up to 4 characters (ZZZ parties hold 3 agents plus a Bangboo companion; CZN parties hold 3 combatants; Silver Palace parties hold 4 characters; P5X uses an 8-slot model: Wonder + 3 personas + 3 phantom thieves + 1 navigator).
+- **Build priority** — Every roster tracker has a **Priority** tab: a read-only to-do list of party members that still have unfinished investment, ordered by their best party tier and then by fewest open gaps. Tapping a row opens that character in the roster with its card expanded for editing.
 - **Collection tracking** — The Digimon Virtual Pets tracker follows physical devices per product and variant, with copies per condition, per-device game-progress checklists, and a Completion view.
 - **Loading and error states** — Every loading surface uses a shared animated indicator; failed loads and saves render an error surface with a retry action, never an empty roster.
 

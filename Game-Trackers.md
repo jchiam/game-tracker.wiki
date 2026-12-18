@@ -803,6 +803,21 @@ Editing a card never makes it jump or vanish under your hand:
 - Changes you make to an **entity** — a slider, a stepper, an equipment edit — are deferred. A card that no longer matches an active chip becomes a **held card**: it dims, desaturates, and wears a ghost tag naming the first failed filter ("no longer matches Pass-gated", or "no longer matches Mindscape · No Outer" for a chip in a labelled facet), but stays fully interactive. A held card that matches again simply returns to normal.
 - The card is **released** — re-sorted or evicted with an exit animation — at a release point: committing the card's edit view (the ✓ collapse), closing an equipment editor modal, or toggling the favorite star (a completed intent, so it reorders instantly). Any projection change, view switch, or reload releases every card at once.
 
+### Build Priority
+
+Every roster tracker (all eight live-service games, not Digimon) has a third tab, **Priority**, beside Roster and Lineups. It answers "who should I grind for today?" by turning party tiers into an ordered to-do list.
+
+- **Who is listed** — only tracked characters that are a member of at least one party and still have unfinished investment. A character in no party is not listed, and a finished character drops off. Party companion picks (ZZZ Bangboo) are not members.
+- **Priority tier** — a character's tier is the best tier of any party holding it: **S+**, **S**, **A**, **B**, then **Untiered** (a party with no tier) last. Change a party's tier and its members move groups; nothing else is stored.
+- **Gaps** — each game declares the investments that count as unfinished, such as level, skills, equipment equipped, equipment level, and equipment build score. Each open gap shows as a chip with the current value. An empty equipment slot counts as one gap, not also as its level.
+- **Never a gap** — ranks raised by duplicate copies, for the character (portrait, eidolon-style ranks, mindscape, ego, psyche, awareness, awakening) and for its equipment (superimposition, phase, forge, rank, amplification).
+- **Item-gated rungs are gaps** — a skill or mindscape rung waiting on a rare item (P5X Everlasting Incense / Venus Gem, ZZZ Hamster Cage Pass) stays open and its chip carries the item icon, so you can see it cannot be farmed today.
+- **Build score** — in the five scoring games (HSR, ZZZ, CZN, N2E, P5X) the score gap stays open until the build grades **S**. A character with no build preferences has no score gap.
+- **Two targets stop short of the maximum** — CZN level closes at the base cap of 60 (the last two levels come from Unconscious Awakening), and R1999 resonance closes at 10, the recommended stop.
+- **Order** — by tier, then fewest open gaps first (closest to done), then favorites, then name. Each row shows its rank, portrait, name, gap chips, and the parties that gave it its tier.
+- **Read-only** — the view edits nothing. Tapping a row switches to the Roster view with the search set to that character's name; its card appears collapsed and then expands into edit mode on its own. Collapse it and it stays collapsed.
+- **Empty states** — with no parties yet the view says to create one in the Lineups tab; when every party member is finished it says there is nothing left to build.
+
 ### Loading and Error States
 
 - Every loading surface — checking sign-in, loading the roster or collection, loading parties — shows the shared animated **loading indicator** (a three-dot spinner with a status label), never an empty box.
